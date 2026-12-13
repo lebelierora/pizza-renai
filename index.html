@@ -451,7 +451,7 @@
         white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
       }
       [hidden]{ display:none !important; }
-      /* ---------- オープニング画面 ---------- */
+      /* ---------- オープニング画面（スタイリッシュOP v2・描き下ろしCG版） ---------- */
       .op-view-btn{
         margin-top:12px;
         background:rgba(255,255,255,.65); color:var(--accent-dark);
@@ -460,91 +460,1034 @@
       }
       .op-view-btn:active{ transform:scale(.97); }
       #opScreen{
-        padding:0; background:#17100c; z-index:70;
+        padding:0; background:#0e0907; z-index:70;
         justify-content:flex-start; align-items:stretch; overflow:hidden;
+        font-family:"Hiragino Sans","Noto Sans JP",sans-serif;
       }
-      .op-stage{ position:absolute; inset:0; }
-      .op-slide{ position:absolute; inset:0; opacity:0; transition:opacity .8s ease; pointer-events:none; }
-      .op-slide.active{ opacity:1; }
-      .op-slide .op-bg{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; }
-      .op-slide.active .op-bg{ animation:opZoom 4.2s ease-out forwards; }
-      @keyframes opZoom{ from{ transform:scale(1); } to{ transform:scale(1.07); } }
-      .op-slide .op-char{
-        position:absolute; left:50%; bottom:0; transform:translateX(-50%);
-        height:min(74%,600px); max-width:88vw; object-fit:contain; display:block;
-        filter:drop-shadow(0 12px 16px rgba(0,0,0,.45));
+      .op-stage{ position:absolute; inset:0; overflow:hidden; background:#0e0907; }
+
+      /* シーン基本レイヤー */
+      .op-scene{
+        position:absolute; inset:0;
+        opacity:0; visibility:hidden;
+        transition:opacity .46s cubic-bezier(.22,.8,.3,1), visibility 0s linear .46s;
+        pointer-events:none; overflow:hidden;
       }
-      .op-logo{
+      .op-scene.active{
+        opacity:1; visibility:visible; z-index:2;
+        transition:opacity .38s cubic-bezier(.22,.8,.3,1), visibility 0s linear 0s;
+      }
+      .op-scene.prev{ opacity:0; visibility:visible; z-index:1; }
+
+      /* 背景・フル画面CGのシネマティックカメラワーク */
+      .op-bg{
+        position:absolute; inset:0; width:100%; height:100%;
+        object-fit:cover; object-position:50% 24%; display:block;
+        will-change:transform, filter, clip-path;
+      }
+      .op-bg-video{
+        position:absolute; inset:0; width:100%; height:100%;
+        object-fit:cover; display:block;
+        opacity:0; transition:opacity .42s ease; pointer-events:none;
+      }
+      .op-bg-video.ready{ opacity:1; }
+      .op-scene.active .op-cam-pull{ animation:opCamPull 5.8s cubic-bezier(.16,.72,.28,1) forwards; }
+      .op-scene.active .op-cam-push{ animation:opCamPush 5.5s ease-out forwards; }
+      .op-scene.active .op-cam-drift{ animation:opCamDrift 6.2s ease-out forwards; }
+      .op-scene.active .op-cam-cg-l{ animation:opCamCgL 4.8s cubic-bezier(.16,.78,.28,1) forwards; }
+      .op-scene.active .op-cam-cg-r{ animation:opCamCgR 4.8s cubic-bezier(.16,.78,.28,1) forwards; }
+      .op-scene.active .op-cam-climax{ animation:opCamClimax 8.2s cubic-bezier(.18,.65,.28,1) forwards; }
+      .op-scene.active .op-cam-outro{ animation:opCamOutro 15s ease-out forwards; }
+      @keyframes opCamPull{ from{ transform:scale(1.16) translateY(-1.5%); } to{ transform:scale(1.03) translateY(0); } }
+      @keyframes opCamPush{ from{ transform:scale(1.02); } to{ transform:scale(1.13); } }
+      @keyframes opCamDrift{ from{ transform:scale(1.14) translateX(-3%); } to{ transform:scale(1.05) translateX(3%); } }
+      @keyframes opCamCgL{ from{ transform:scale(1.13) translate(-2%, -0.8%); } to{ transform:scale(1.03) translate(1%, 0); } }
+      @keyframes opCamCgR{ from{ transform:scale(1.13) translate(2%, -0.8%); } to{ transform:scale(1.03) translate(-1%, 0); } }
+      @keyframes opCamClimax{ from{ transform:scale(1.14) translateY(1.2%); filter:brightness(1.15); } 25%{ filter:brightness(1.04); } to{ transform:scale(1.01) translateY(0); filter:brightness(1); } }
+      @keyframes opCamOutro{ from{ transform:scale(1.1); filter:brightness(.88); } to{ transform:scale(1.02); filter:brightness(.72); } }
+
+      /* 光漏れ＆窯の炎グロー */
+      .op-flare{
+        position:absolute; inset:-15%; pointer-events:none;
+        background:radial-gradient(ellipse at 22% 18%, rgba(255,214,148,.46), rgba(255,154,88,.14) 42%, rgba(0,0,0,0) 70%);
+        mix-blend-mode:screen; opacity:0;
+      }
+      .op-scene.active .op-flare{ animation:opFlareDrift 5.5s ease-out forwards; }
+      @keyframes opFlareDrift{
+        0%{ opacity:0; transform:translate(-6%,-4%) scale(.95); }
+        25%{ opacity:.92; }
+        100%{ opacity:.58; transform:translate(5%,3%) scale(1.08); }
+      }
+      .op-oven-glow{
+        position:absolute; inset:0; pointer-events:none;
+        background:radial-gradient(circle at 48% 54%, rgba(255,148,54,.36), rgba(216,64,42,.14) 45%, rgba(12,6,4,.42) 85%);
+        mix-blend-mode:screen;
+      }
+      .op-scene.active .op-oven-glow{ animation:opOvenPulse 1.5s ease-in-out infinite alternate; }
+      @keyframes opOvenPulse{ from{ opacity:.55; } to{ opacity:1; } }
+
+      /* Scene 0: ダイアゴナル・シャッター＆SVGラインアートイントロ */
+      .op-shutter-wipe{
+        position:absolute; inset:0; z-index:3; pointer-events:none;
+        background:linear-gradient(135deg, #c6311d 0%, #8c1c10 55%, #160a08 100%);
+        clip-path:polygon(0 0, 100% 0, 100% 100%, 0 100%);
+      }
+      .op-scene.active .op-shutter-wipe{ animation:opShutterOpen 1.05s .05s cubic-bezier(.77,0,.18,1) forwards; }
+      @keyframes opShutterOpen{
+        0%{ clip-path:polygon(0 0, 100% 0, 100% 100%, 0 100%); }
+        100%{ clip-path:polygon(100% 0, 100% 0, 100% 0, 100% 0); }
+      }
+      .op-slate-hud{
+        position:absolute; top:calc(58px + env(safe-area-inset-top)); left:16px; right:16px; z-index:4;
+        display:flex; justify-content:space-between; align-items:center;
+        font-family:"Avenir Next","Helvetica Neue",monospace;
+        font-size:9.5px; font-weight:700; letter-spacing:.2em;
+        color:rgba(255,232,202,.88); text-shadow:0 1px 6px rgba(0,0,0,.75);
+        opacity:0;
+      }
+      .op-scene.active .op-slate-hud{ animation:opFadeUp .7s .35s ease forwards; }
+      .op-rec-dot{
+        display:inline-block; width:6px; height:6px; border-radius:50%;
+        background:#ff4b36; margin-right:5px; box-shadow:0 0 8px #ff4b36;
+        animation:opBlink 1s steps(2) infinite;
+      }
+      @keyframes opBlink{ 50%{ opacity:.2; } }
+      .op-intro-svg{
+        width:min(144px,38vw); height:auto; margin-bottom:12px;
+        filter:drop-shadow(0 3px 12px rgba(0,0,0,.6));
+      }
+      .op-draw-path{
+        fill:none; stroke:#ffd28e; stroke-width:2; stroke-linecap:round; stroke-linejoin:round;
+        stroke-dasharray:320; stroke-dashoffset:320;
+      }
+      .op-scene.active .op-draw-path{ animation:opStrokeDraw 1.6s .35s cubic-bezier(.22,.8,.3,1) forwards; }
+      @keyframes opStrokeDraw{ to{ stroke-dashoffset:0; } }
+
+      .op-intro-card{
         position:absolute; inset:0; display:flex; flex-direction:column;
         align-items:center; justify-content:center; text-align:center;
-        padding:24px; background:rgba(24,12,6,.42);
+        padding:24px; pointer-events:none; z-index:4;
+        background:radial-gradient(ellipse at center, rgba(16,9,6,.44), rgba(16,9,6,.12) 68%);
       }
-      .op-logo-song{ color:#ffce9a; font-weight:800; letter-spacing:.14em; font-size:clamp(11px,3.2vw,13px); margin:0 0 12px; white-space:nowrap; }
-      .op-logo-title{
-        font-size:clamp(27px,7.4vw,42px); font-weight:900; line-height:1.35; color:#fff; margin:0;
-        text-shadow:0 3px 0 var(--accent-dark), 0 6px 14px rgba(120,40,10,.5); letter-spacing:.03em;
+      .op-intro-eyebrow{
+        font-family:"Avenir Next","Helvetica Neue",sans-serif;
+        font-size:clamp(10px,2.8vw,12px); font-weight:800;
+        letter-spacing:.34em; color:#ffe0b2; text-transform:uppercase;
+        margin:0 0 12px; opacity:0;
       }
-      /* タイトルはタイトル画面と同じ2行組みで固定し、端末幅で途中に
-         余計な改行が入らないようにする（行ごとに折り返し禁止） */
-      .op-logo-title .op-line{ display:block; white-space:nowrap; }
-      .op-logo-sub{ color:#fff; font-weight:700; font-size:clamp(11px,3.3vw,13.5px); margin:12px 0 0; text-shadow:0 1px 5px rgba(23,43,68,.8); white-space:nowrap; }
-      .op-shade{
+      .op-intro-rule{
+        width:min(150px,42vw); height:1.5px;
+        background:linear-gradient(90deg, transparent, #ffd28e, transparent);
+        transform:scaleX(0); margin:0 auto 14px;
+      }
+      .op-intro-main{
+        font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",Georgia,serif;
+        font-size:clamp(19px,5.2vw,26px); font-weight:800; color:#fffaf2;
+        letter-spacing:.22em; margin:0;
+        text-shadow:0 4px 22px rgba(15,6,2,.85);
+        opacity:0;
+      }
+      .op-scene.active .op-intro-eyebrow{ animation:opFadeTrack .9s .4s cubic-bezier(.22,.8,.3,1) forwards; }
+      .op-scene.active .op-intro-rule{ animation:opRuleExpand .85s .58s cubic-bezier(.22,.8,.3,1) forwards; }
+      .op-scene.active .op-intro-main{ animation:opFadeUp .95s .75s cubic-bezier(.22,.8,.3,1) forwards; }
+      @keyframes opFadeTrack{ from{ opacity:0; letter-spacing:.52em; } to{ opacity:.95; letter-spacing:.34em; } }
+      @keyframes opRuleExpand{ from{ transform:scaleX(0); opacity:0; } to{ transform:scaleX(1); opacity:1; } }
+      @keyframes opFadeUp{ from{ opacity:0; transform:translateY(12px); filter:blur(4px); } to{ opacity:1; transform:translateY(0); filter:blur(0); } }
+
+      /* Scene 1: 窯のサーマル・ビューファインダーHUD */
+      .op-vf-corners{
+        position:absolute; top:calc(54px + env(safe-area-inset-top)); left:16px; right:16px;
+        bottom:calc(102px + env(safe-area-inset-bottom)); z-index:4; pointer-events:none; opacity:0;
+      }
+      .op-scene.active .op-vf-corners{ animation:opFadeUp .6s .15s ease forwards; }
+      .op-vf-corners::before, .op-vf-corners::after{
+        content:""; position:absolute; width:18px; height:18px;
+        border-color:rgba(255,204,132,.82); border-style:solid;
+      }
+      .op-vf-corners::before{ top:0; left:0; border-width:2px 0 0 2px; }
+      .op-vf-corners::after{ bottom:0; right:0; border-width:0 2px 2px 0; }
+      .op-thermal-hud{
+        position:absolute; top:calc(62px + env(safe-area-inset-top)); right:22px; z-index:4; text-align:right;
+        font-family:"Avenir Next","Helvetica Neue",monospace;
+        color:#ffdfae; text-shadow:0 2px 10px rgba(0,0,0,.85); opacity:0;
+      }
+      .op-scene.active .op-thermal-hud{ animation:opFadeUp .6s .25s ease forwards; }
+      .op-thermal-temp{ display:block; font-size:clamp(20px,5.6vw,26px); font-weight:900; letter-spacing:.06em; color:#fff2d6; }
+      .op-thermal-sub{ display:block; font-size:9px; font-weight:700; letter-spacing:.22em; color:#ffad60; }
+
+      /* Scene 2: シネマ・フローティング帯＆プリズム光漏れ */
+      .op-scene2-blur{
+        position:absolute; inset:-8%; width:116%; height:116%;
+        object-fit:cover; filter:blur(12px) saturate(1.35) brightness(.42) sepia(.28);
+      }
+      .op-cinema-strip{
+        position:absolute; left:0; right:0; top:22%; height:44%; z-index:2;
+        overflow:hidden;
+        border-top:1.5px solid rgba(255,214,154,.72);
+        border-bottom:1.5px solid rgba(255,214,154,.72);
+        box-shadow:0 18px 46px rgba(0,0,0,.68);
+        clip-path:inset(0 100% 0 0);
+      }
+      .op-scene.active .op-cinema-strip{ animation:opStripReveal .9s .08s cubic-bezier(.16,.84,.28,1) forwards; }
+      @keyframes opStripReveal{ to{ clip-path:inset(0 0 0 0); } }
+      .op-prism-bar{
+        position:absolute; top:0; bottom:0; left:-35%; width:26%; z-index:3;
+        background:linear-gradient(90deg, transparent, rgba(255,210,140,.34), rgba(255,120,70,.2), transparent);
+        transform:skewX(-18deg); pointer-events:none;
+      }
+      .op-scene.active .op-prism-bar{ animation:opPrismSweep 2.4s .3s ease-in-out forwards; }
+      @keyframes opPrismSweep{ to{ left:130%; } }
+
+      .op-stamp{
+        position:absolute; top:calc(58px + env(safe-area-inset-top)); left:18px;
+        z-index:4; pointer-events:none; opacity:0;
+        font-family:"Avenir Next","Helvetica Neue",sans-serif;
+        font-size:10px; font-weight:700; letter-spacing:.24em;
+        color:rgba(255,241,220,.9); text-transform:uppercase;
+        padding-left:10px; border-left:2px solid #ffb35c;
+        text-shadow:0 2px 8px rgba(0,0,0,.68);
+      }
+      .op-scene.active .op-stamp{ animation:opFadeUp .7s .2s ease forwards; }
+
+      /* Scene 3–7: キャラクターCGシーン（斜めワイプ＋全キャラ共通ティッカー帯＋固有SVG演出） */
+      .op-cg-mask{
+        position:absolute; inset:0;
+        clip-path:polygon(0 0, 100% 0, 100% 100%, 0 100%);
+      }
+      .op-cg-scene.active .op-cg-mask{ animation:opMaskWipeL .58s cubic-bezier(.16,.84,.28,1) forwards; }
+      .op-cg-scene.align-right.active .op-cg-mask{ animation:opMaskWipeR .58s cubic-bezier(.16,.84,.28,1) forwards; }
+      @keyframes opMaskWipeL{
+        from{ clip-path:polygon(0 0, 18% 0, 0 100%, 0 100%); }
+        to{ clip-path:polygon(0 0, 100% 0, 100% 100%, 0 100%); }
+      }
+      @keyframes opMaskWipeR{
+        from{ clip-path:polygon(82% 0, 100% 0, 100% 100%, 100% 100%); }
+        to{ clip-path:polygon(0 0, 100% 0, 100% 100%, 0 100%); }
+      }
+
+      .op-cg-accent{
         position:absolute; inset:0; pointer-events:none;
-        background:linear-gradient(180deg, rgba(10,6,4,.38), rgba(10,6,4,0) 30%, rgba(10,6,4,0) 52%, rgba(10,6,4,.58));
+        background:linear-gradient(125deg, var(--c-edge) 0%, transparent 44%, transparent 66%, rgba(12,7,5,.58) 100%);
+        opacity:0;
       }
+      .op-cg-scene.active .op-cg-accent{ animation:opAccentIn .7s ease forwards; }
+      @keyframes opAccentIn{ to{ opacity:1; } }
+
+      .op-cg-stripe{
+        position:absolute; top:0; bottom:0; left:0; width:6px;
+        background:linear-gradient(180deg, var(--c-bar), var(--c-sub));
+        transform:scaleY(0); transform-origin:top; pointer-events:none; z-index:4;
+      }
+      .op-cg-scene.align-right .op-cg-stripe{ left:auto; right:0; }
+      .op-cg-scene.active .op-cg-stripe{ animation:opStripeDrop .55s .08s cubic-bezier(.16,.84,.28,1) forwards; }
+      @keyframes opStripeDrop{ to{ transform:scaleY(1); } }
+
+      .op-ring-svg{
+        position:absolute; top:calc(96px + env(safe-area-inset-top)); left:16px; width:92px; height:92px;
+        z-index:3; pointer-events:none; opacity:.72;
+        animation:opSpinSlow 16s linear infinite;
+      }
+      .op-ring-svg.right{ left:auto; right:16px; }
+      @keyframes opSpinSlow{ to{ transform:rotate(360deg); } }
+
+      /* iOS Safari対応2トラック連結ティッカー帯（回転要素のoverflowクリッピング無し） */
+      .op-char-ticker{
+        position:absolute; top:calc(54px + env(safe-area-inset-top)); left:-14%; right:-14%; z-index:5;
+        transform:rotate(-2.6deg);
+        background:var(--t-bg, rgba(240,168,48,.9));
+        color:var(--t-fg, #241309);
+        font-family:"Avenir Next","Helvetica Neue",sans-serif;
+        font-size:10.5px; font-weight:900; letter-spacing:.18em; line-height:1.4;
+        padding:4px 0; box-shadow:0 4px 14px rgba(0,0,0,.38); pointer-events:none;
+      }
+      .op-cg-scene.align-right .op-char-ticker{ transform:rotate(2.6deg); }
+      .op-ticker-track{
+        display:flex; width:max-content; white-space:nowrap;
+        margin-left:-80px; will-change:transform; transform:translate3d(0,0,0);
+      }
+      .op-ticker-track span{ display:block; flex:0 0 auto; white-space:nowrap; padding-right:18px; }
+      .op-scene.active .op-ticker-track{ animation:opMarquee 11s linear infinite; }
+      .op-scene.active .op-ticker-track.rev{ animation:opMarqueeRev 11s linear infinite; }
+      @keyframes opMarquee{ 0%{ transform:translate3d(0,0,0); } 100%{ transform:translate3d(-50%,0,0); } }
+      @keyframes opMarqueeRev{ 0%{ transform:translate3d(-50%,0,0); } 100%{ transform:translate3d(0,0,0); } }
+
+      /* === v6 全5キャラ：純正透過表情コラージュ＆キメ・スラッシュ＋新マスター演出 === */
+      .op-expr-scene .op-bg{ object-position:var(--bg-pos, 60% 24%); }
+      .op-expr-scene.active .op-bg{
+        animation:opExprBgFocus var(--scene-dur, 2.2s) ease forwards;
+      }
+      @keyframes opExprBgFocus{
+        0%{ transform:scale(1.07) translate(1.5%, 0); filter:brightness(1) saturate(1.02); }
+        42%{ transform:scale(1.02) translate(0%, 0); filter:brightness(1) saturate(1.04); }
+        52%{ transform:scale(1.01) translate(-1%, 0); filter:brightness(.66) saturate(1.08); }
+        100%{ transform:scale(1.03) translate(-2%, 0); filter:brightness(.62) saturate(1.08); }
+      }
+      .op-expr-scene.expr-right.active .op-bg{ animation-name:opExprBgFocusR; }
+      @keyframes opExprBgFocusR{
+        0%{ transform:scale(1.07) translate(-1.5%, 0); filter:brightness(1) saturate(1.02); }
+        42%{ transform:scale(1.02) translate(0%, 0); filter:brightness(1) saturate(1.04); }
+        52%{ transform:scale(1.01) translate(1%, 0); filter:brightness(.66) saturate(1.08); }
+        100%{ transform:scale(1.03) translate(2%, 0); filter:brightness(.62) saturate(1.08); }
+      }
+      .op-expr-scene .op-ring-svg{
+        left:auto; right:10px; top:56px; width:76px; height:76px; opacity:.56;
+      }
+      .op-expr-scene.expr-right .op-ring-svg{ left:10px; right:auto; }
+      .op-expr-scene .op-watermark{
+        top:52px; font-size:clamp(22px,5.6vw,36px); opacity:0;
+      }
+
+      .op-expr-rail{
+        position:absolute; top:11%; bottom:22%; left:6px; width:3px; z-index:5; pointer-events:none;
+        background:linear-gradient(180deg, transparent, var(--c-sub, #f5e0b2) 16%, var(--c-bar, #8fa864) 84%, transparent);
+        opacity:.82;
+        transform:scaleY(0); transform-origin:top;
+      }
+      .op-expr-scene.expr-right .op-expr-rail{ left:auto; right:6px; }
+      .op-expr-scene.active .op-expr-rail{
+        animation:opExprRail .42s .04s cubic-bezier(.16,.84,.28,1) forwards;
+      }
+      @keyframes opExprRail{ to{ transform:scaleY(1); } }
+
+      .op-expr-stack{
+        position:absolute;
+        top:12%; left:12px;
+        width:29%; max-width:118px;
+        display:flex; flex-direction:column; gap:6px;
+        z-index:6; pointer-events:none;
+      }
+      .op-expr-scene.expr-right .op-expr-stack{ left:auto; right:12px; }
+      .op-expr-card{
+        position:relative;
+        width:100%; aspect-ratio:1.06 / 1;
+        border-radius:6px;
+        background:
+          repeating-linear-gradient(-45deg, rgba(255,255,255,.08) 0 4px, transparent 4px 10px),
+          var(--ec-bg, linear-gradient(145deg,#8fa864,#5a6f35));
+        border:1.5px solid rgba(255,246,228,.86);
+        box-shadow:0 8px 20px rgba(0,0,0,.48), inset 0 0 0 1px rgba(20,24,14,.25);
+        overflow:hidden;
+        opacity:0;
+        transform:translate3d(-38px, 6px, 0) rotate(var(--ec-rot, -2.2deg)) scale(.9);
+        will-change:transform, opacity;
+      }
+      .op-expr-scene.expr-right .op-expr-card{
+        transform:translate3d(38px, 6px, 0) rotate(var(--ec-rot, 2.2deg)) scale(.9);
+      }
+      .op-expr-card::after{
+        content:""; position:absolute; inset:0; pointer-events:none;
+        background:linear-gradient(115deg, transparent 22%, rgba(255,255,255,.78) 48%, transparent 72%);
+        transform:translate3d(-135%, 0, 0);
+      }
+      .op-expr-scene.active .op-expr-card{
+        animation:opExprCardInL .34s var(--ec-delay, .08s) cubic-bezier(.16,.88,.28,1.06) forwards;
+      }
+      .op-expr-scene.expr-right.active .op-expr-card{ animation-name:opExprCardInR; }
+      .op-expr-scene.active .op-expr-card::after{
+        animation:opExprSheen .44s calc(var(--ec-delay, .08s) + .06s) ease-out forwards;
+      }
+      @keyframes opExprCardInL{
+        0%{ opacity:0; transform:translate3d(-38px, 6px, 0) rotate(calc(var(--ec-rot, -2.2deg) * 1.8)) scale(.88); }
+        70%{ opacity:1; transform:translate3d(3px, 0, 0) rotate(var(--ec-rot, -2.2deg)) scale(1.03); }
+        100%{ opacity:1; transform:translate3d(0, 0, 0) rotate(var(--ec-rot, -2.2deg)) scale(1); }
+      }
+      @keyframes opExprCardInR{
+        0%{ opacity:0; transform:translate3d(38px, 6px, 0) rotate(calc(var(--ec-rot, 2.2deg) * 1.8)) scale(.88); }
+        70%{ opacity:1; transform:translate3d(-3px, 0, 0) rotate(var(--ec-rot, 2.2deg)) scale(1.03); }
+        100%{ opacity:1; transform:translate3d(0, 0, 0) rotate(var(--ec-rot, 2.2deg)) scale(1); }
+      }
+      @keyframes opExprSheen{
+        from{ transform:translate3d(-135%, 0, 0); }
+        to{ transform:translate3d(145%, 0, 0); }
+      }
+      .op-expr-card img{
+        position:absolute; left:50%; bottom:-2px;
+        width:98%; height:98%; object-fit:contain; object-position:center bottom;
+        transform:translateX(-50%) scale(1.02);
+        filter:drop-shadow(3px 2px 0 rgba(18,22,12,.34));
+      }
+      .op-expr-scene.active .op-expr-card img{
+        animation:opExprImgBreath 2.4s var(--ec-delay, .08s) ease-out forwards;
+      }
+      @keyframes opExprImgBreath{
+        from{ transform:translateX(-50%) scale(1.02); }
+        to{ transform:translateX(-50%) scale(1.1); }
+      }
+      .op-expr-tag{
+        position:absolute; left:4px; top:4px; z-index:2;
+        padding:1px 5px; border-radius:3px;
+        background:rgba(16,18,14,.78);
+        color:#fff6e2;
+        font-family:"Avenir Next","Helvetica Neue",sans-serif;
+        font-size:7px; font-weight:800; letter-spacing:.11em;
+        line-height:1.35;
+        border:1px solid rgba(255,236,196,.36);
+      }
+
+      .op-blush-beam{
+        position:absolute; top:48%; left:-16%; right:-16%; height:3px; z-index:9; pointer-events:none;
+        background:linear-gradient(90deg, transparent, #fff8eb 25%, var(--sl-glow, #ffd28e) 50%, #fff8eb 75%, transparent);
+        box-shadow:0 0 18px 4px rgba(255,214,158,.85);
+        transform:rotate(var(--sl-rot, -5.2deg)) scaleX(0);
+        opacity:0;
+      }
+      .op-expr-scene.active .op-blush-beam{
+        animation:opBlushBeam .38s calc(var(--sl-delay, .94s) - .04s) cubic-bezier(.16,.84,.28,1) forwards;
+      }
+      @keyframes opBlushBeam{
+        0%{ opacity:0; transform:rotate(var(--sl-rot, -5.2deg)) scaleX(0); }
+        35%{ opacity:1; transform:rotate(var(--sl-rot, -5.2deg)) scaleX(1.04); }
+        100%{ opacity:0; transform:rotate(var(--sl-rot, -5.2deg)) scaleX(1.1); }
+      }
+
+      .op-blush-slash{
+        position:absolute;
+        top:38.5%; left:-10%; right:-10%;
+        height:21.5%; min-height:112px;
+        z-index:8; pointer-events:none;
+        transform:rotate(var(--sl-rot, -5.2deg));
+        opacity:0;
+        clip-path:inset(50% 0 50% 0);
+        will-change:clip-path, opacity;
+      }
+      .op-expr-scene.active .op-blush-slash{
+        animation:opSlashOpen .32s var(--sl-delay, .94s) cubic-bezier(.14,.9,.24,1) forwards;
+      }
+      @keyframes opSlashOpen{
+        0%{ opacity:1; clip-path:inset(50% 0 50% 0); }
+        100%{ opacity:1; clip-path:inset(-22% 0 0 0); }
+      }
+      .op-blush-band{
+        position:absolute; inset:0;
+        background:
+          radial-gradient(circle at 72% 45%, rgba(255,238,216,.34), transparent 56%),
+          repeating-linear-gradient(-45deg, rgba(255,255,255,.06) 0 6px, transparent 6px 14px),
+          var(--sl-bg, linear-gradient(100deg, rgba(64,34,36,.95) 0%, rgba(164,84,84,.94) 46%, rgba(226,144,128,.96) 100%));
+        border-top:2px solid var(--sl-top, #f7e4bc);
+        border-bottom:2px solid var(--sl-bot, #8fa864);
+        box-shadow:0 14px 32px rgba(0,0,0,.58);
+        overflow:hidden;
+      }
+      .op-expr-scene.expr-right .op-blush-band{
+        background:
+          radial-gradient(circle at 28% 45%, rgba(255,238,216,.34), transparent 56%),
+          repeating-linear-gradient(45deg, rgba(255,255,255,.06) 0 6px, transparent 6px 14px),
+          var(--sl-bg, linear-gradient(260deg, rgba(64,34,36,.95) 0%, rgba(164,84,84,.94) 46%, rgba(226,144,128,.96) 100%));
+      }
+      .op-blush-bgword{
+        position:absolute; left:10%; top:50%;
+        transform:translateY(-52%);
+        font-family:"Avenir Next","Helvetica Neue",sans-serif;
+        font-size:clamp(32px,10.5vw,56px); font-weight:900; font-style:italic;
+        letter-spacing:.1em; line-height:1;
+        color:rgba(255,246,232,.14);
+        white-space:nowrap; user-select:none;
+      }
+      .op-expr-scene.expr-right .op-blush-bgword{ left:auto; right:10%; }
+      .op-blush-copy{
+        position:absolute; left:11.5%; top:50%; max-width:41%;
+        transform:translate3d(-18px,-50%,0);
+        opacity:0; z-index:2;
+        display:flex; flex-direction:column; gap:3px;
+        text-align:left;
+      }
+      .op-expr-scene.expr-right .op-blush-copy{
+        left:auto; right:11.5%; max-width:41%; text-align:right; align-items:flex-end;
+        transform:translate3d(18px,-50%,0);
+      }
+      .op-expr-scene.active .op-blush-copy{
+        animation:opBlushCopyIn .34s calc(var(--sl-delay, .94s) + .08s) cubic-bezier(.16,.84,.28,1) forwards;
+      }
+      @keyframes opBlushCopyIn{ to{ opacity:1; transform:translate3d(0,-50%,0); } }
+      .op-blush-pill{
+        display:inline-flex; align-items:center; gap:4px; align-self:flex-start;
+        padding:2px 7px; border-radius:999px;
+        background:var(--sl-pill-bg, #f7e4bc); color:var(--sl-pill-fg, #2b1514);
+        font-family:"Avenir Next","Helvetica Neue",sans-serif;
+        font-size:8.5px; font-weight:900; letter-spacing:.15em;
+      }
+      .op-expr-scene.expr-right .op-blush-pill{ align-self:flex-end; }
+      .op-blush-title{
+        font-family:"Avenir Next","Helvetica Neue",sans-serif;
+        font-size:clamp(16px,4.6vw,23px); font-weight:900; font-style:italic;
+        letter-spacing:.07em; line-height:1.02;
+        color:#fffaf2;
+        text-shadow:0 2px 10px rgba(30,10,8,.58);
+      }
+      .op-blush-sub{
+        font-size:9.5px; font-weight:700; letter-spacing:.05em; white-space:nowrap;
+        color:#ffeedc;
+        text-shadow:0 1px 6px rgba(24,8,6,.65);
+      }
+      .op-blush-portrait{
+        position:absolute; right:8.5%; bottom:2px;
+        height:116%; width:auto; max-width:44%;
+        object-fit:contain; object-position:center bottom;
+        z-index:3;
+        filter:drop-shadow(-6px 4px 0 rgba(36,16,14,.38)) drop-shadow(0 8px 18px rgba(0,0,0,.42));
+        transform:translate3d(34px, 4px, 0) scale(.96);
+        opacity:0;
+        will-change:transform, opacity;
+      }
+      .op-expr-scene.expr-right .op-blush-portrait{
+        right:auto; left:8.5%;
+        filter:drop-shadow(6px 4px 0 rgba(36,16,14,.38)) drop-shadow(0 8px 18px rgba(0,0,0,.42));
+        transform:translate3d(-34px, 4px, 0) scale(.96);
+      }
+      .op-expr-scene.active .op-blush-portrait{
+        animation:opBlushFaceInL 1.05s calc(var(--sl-delay, .94s) + .02s) cubic-bezier(.14,.86,.26,1) forwards;
+      }
+      .op-expr-scene.expr-right.active .op-blush-portrait{ animation-name:opBlushFaceInR; }
+      @keyframes opBlushFaceInL{
+        0%{ opacity:0; transform:translate3d(38px, 6px, 0) scale(.94); }
+        32%{ opacity:1; transform:translate3d(0, 0, 0) scale(1.03); }
+        100%{ opacity:1; transform:translate3d(-6px, 0, 0) scale(1.07); }
+      }
+      @keyframes opBlushFaceInR{
+        0%{ opacity:0; transform:translate3d(-38px, 6px, 0) scale(.94); }
+        32%{ opacity:1; transform:translate3d(0, 0, 0) scale(1.03); }
+        100%{ opacity:1; transform:translate3d(6px, 0, 0) scale(1.07); }
+      }
+      .op-blush-spark{
+        position:absolute; width:14px; height:14px; z-index:4; pointer-events:none;
+        opacity:0; transform:scale(0) rotate(0deg);
+      }
+      .op-blush-spark.sp1{ right:12%; top:-6px; }
+      .op-blush-spark.sp2{ right:44%; bottom:12px; width:10px; height:10px; }
+      .op-expr-scene.expr-right .op-blush-spark.sp1{ right:auto; left:12%; }
+      .op-expr-scene.expr-right .op-blush-spark.sp2{ right:auto; left:44%; }
+      .op-expr-scene.active .op-blush-spark{
+        animation:opBlushSpark .75s calc(var(--sl-delay, .94s) + .18s) ease-out forwards;
+      }
+      .op-expr-scene.active .op-blush-spark.sp2{
+        animation-delay:calc(var(--sl-delay, .94s) + .30s);
+      }
+      @keyframes opBlushSpark{
+        0%{ opacity:0; transform:scale(0) rotate(-30deg); }
+        45%{ opacity:1; transform:scale(1.15) rotate(12deg); }
+        100%{ opacity:.78; transform:scale(.88) rotate(35deg); }
+      }
+
+      /* === Scene 7 マスター（店長）完全カスタム・ステージ === */
+      .op-s7-master .op-bg{
+        object-position:50% 42%;
+        filter:brightness(.52) contrast(1.14) saturate(1.12);
+      }
+      .op-s7-master.active .op-bg{ animation:opMasterBgDrift 3.6s ease forwards; }
+      @keyframes opMasterBgDrift{
+        0%{ transform:scale(1.12); filter:brightness(.56) contrast(1.12) saturate(1.12); }
+        42%{ transform:scale(1.05); filter:brightness(.50) contrast(1.16) saturate(1.14); }
+        52%{ transform:scale(1.04); filter:brightness(.34) contrast(1.18) saturate(1.16); }
+        100%{ transform:scale(1.06); filter:brightness(.30) contrast(1.18) saturate(1.16); }
+      }
+      .op-master-warmth{
+        position:absolute; inset:0; z-index:2; pointer-events:none;
+        background:
+          radial-gradient(ellipse at 74% 38%, rgba(255,156,74,.44) 0%, rgba(212,68,36,.18) 38%, transparent 68%),
+          linear-gradient(120deg, rgba(18,10,8,.68) 0%, transparent 46%, rgba(18,10,8,.58) 100%);
+      }
+      .op-master-crest{
+        position:absolute; right:-18px; top:11%;
+        width:210px; height:210px; z-index:3; pointer-events:none;
+        opacity:.34;
+        animation:opSpinSlow 20s linear infinite;
+      }
+      .op-master-stand-wrap{
+        position:absolute;
+        right:2%; bottom:-26%;
+        height:112%; width:64%;
+        z-index:4; pointer-events:none;
+        display:flex; justify-content:center; align-items:flex-end;
+      }
+      .op-master-echo{
+        position:absolute; right:4%; bottom:0;
+        height:100%; width:auto; object-fit:contain;
+        filter:brightness(0) saturate(100%) invert(42%) sepia(85%) saturate(1500%) hue-rotate(342deg);
+        opacity:0;
+        transform:translate3d(26px, 8px, 0) scale(1.02);
+      }
+      .op-s7-master.active .op-master-echo{
+        animation:opMasterEchoIn 3.5s .08s cubic-bezier(.16,.84,.28,1) forwards;
+      }
+      @keyframes opMasterEchoIn{
+        0%{ opacity:0; transform:translate3d(34px, 12px, 0) scale(1.02); }
+        16%{ opacity:.36; transform:translate3d(12px, 6px, 0) scale(1.03); }
+        44%{ opacity:.32; transform:translate3d(10px, 6px, 0) scale(1.05); }
+        54%{ opacity:.16; transform:translate3d(8px, 6px, 0) scale(1.06); }
+        100%{ opacity:.14; transform:translate3d(6px, 6px, 0) scale(1.08); }
+      }
+      .op-master-stand{
+        position:relative; height:100%; width:auto; object-fit:contain;
+        filter:drop-shadow(0 16px 28px rgba(0,0,0,.62));
+        opacity:0;
+        transform:translate3d(28px, 16px, 0) scale(.98);
+        will-change:transform, opacity, filter;
+      }
+      .op-s7-master.active .op-master-stand{
+        animation:opMasterStandIn 3.5s .04s cubic-bezier(.14,.86,.26,1) forwards;
+      }
+      @keyframes opMasterStandIn{
+        0%{ opacity:0; transform:translate3d(28px, 18px, 0) scale(.97); filter:drop-shadow(0 16px 28px rgba(0,0,0,.62)) brightness(1.02); }
+        14%{ opacity:1; transform:translate3d(0, 0, 0) scale(1.01); filter:drop-shadow(0 16px 28px rgba(0,0,0,.62)) brightness(1.02); }
+        44%{ opacity:1; transform:translate3d(-3px, -2px, 0) scale(1.03); filter:drop-shadow(0 16px 28px rgba(0,0,0,.62)) brightness(1.0); }
+        54%{ opacity:1; transform:translate3d(-4px, -2px, 0) scale(1.04); filter:drop-shadow(0 16px 28px rgba(0,0,0,.62)) brightness(.68); }
+        100%{ opacity:1; transform:translate3d(-6px, -4px, 0) scale(1.06); filter:drop-shadow(0 16px 28px rgba(0,0,0,.62)) brightness(.64); }
+      }
+
+      .op-notebook-svg{
+        position:absolute; inset:0; width:100%; height:100%; z-index:3; pointer-events:none;
+      }
+      .op-nb-line{ stroke:rgba(218,232,255,.36); stroke-width:1; stroke-dasharray:400; stroke-dashoffset:400; }
+      .op-scene.active .op-nb-line{ animation:opStrokeDraw 1.2s .15s ease forwards; }
+
+      .op-master-frame{
+        position:absolute; top:calc(48px + env(safe-area-inset-top)); left:12px; right:12px;
+        bottom:calc(104px + env(safe-area-inset-bottom)); z-index:3; pointer-events:none;
+        border:1px solid rgba(255,212,156,.42); box-shadow:inset 0 0 0 4px rgba(255,212,156,.08);
+        opacity:0; transform:scale(.96);
+      }
+      .op-scene.active .op-master-frame{ animation:opMasterFrame .7s .15s ease forwards; }
+      @keyframes opMasterFrame{ to{ opacity:1; transform:scale(1); } }
+
+      .op-watermark{
+        position:absolute; top:calc(88px + env(safe-area-inset-top)); left:16px;
+        font-family:"Avenir Next","Montserrat","Helvetica Neue",sans-serif;
+        font-size:clamp(32px,10vw,58px); font-weight:900; font-style:italic;
+        letter-spacing:.08em; line-height:.95; white-space:nowrap;
+        color:rgba(255,255,255,.22);
+        pointer-events:none; user-select:none; z-index:3;
+        transform:translateX(-24px); opacity:0;
+      }
+      .op-cg-scene.align-right .op-watermark{ left:auto; right:16px; transform:translateX(24px); }
+      .op-cg-scene.active .op-watermark{ animation:opWatermarkSlideL 4.2s cubic-bezier(.16,.84,.28,1) forwards; }
+      .op-cg-scene.align-right.active .op-watermark{ animation:opWatermarkSlideR 4.2s cubic-bezier(.16,.84,.28,1) forwards; }
+      @keyframes opWatermarkSlideL{ 0%{ opacity:0; transform:translateX(-24px); } 18%{ opacity:1; } 100%{ opacity:.92; transform:translateX(12px); } }
+      @keyframes opWatermarkSlideR{ 0%{ opacity:0; transform:translateX(24px); } 18%{ opacity:1; } 100%{ opacity:.92; transform:translateX(-12px); } }
+
+      /* 顔に被らない下部エディトリアル名札 */
+      .op-char-card{
+        position:absolute; bottom:calc(126px + env(safe-area-inset-bottom)); left:18px;
+        z-index:4; text-align:left; pointer-events:none;
+        padding:10px 16px 11px;
+        background:linear-gradient(135deg, rgba(18,11,8,.82), rgba(18,11,8,.48));
+        border-left:3.5px solid var(--c-bar);
+        backdrop-filter:blur(6px);
+        box-shadow:0 10px 26px rgba(0,0,0,.38);
+        opacity:0; transform:translateX(-18px);
+      }
+      .op-cg-scene.align-right .op-char-card{
+        left:auto; right:18px; text-align:right;
+        border-left:none; border-right:3.5px solid var(--c-bar);
+        transform:translateX(18px);
+      }
+      .op-cg-scene.active .op-char-card{ animation:opCardIn .6s .15s cubic-bezier(.22,.8,.3,1) forwards; }
+      @keyframes opCardIn{ to{ opacity:1; transform:translateX(0); } }
+      .op-char-num{
+        display:block;
+        font-family:"Avenir Next","Helvetica Neue",sans-serif;
+        font-size:10px; font-weight:800; letter-spacing:.24em;
+        color:var(--c-sub); margin-bottom:3px;
+      }
+      .op-char-name{
+        display:block;
+        font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;
+        font-size:clamp(21px,6vw,30px); font-weight:900; line-height:1.18;
+        color:#fff; letter-spacing:.06em;
+        text-shadow:0 2px 12px rgba(0,0,0,.55); white-space:nowrap;
+      }
+      .op-char-meta{
+        display:block; margin-top:3px;
+        font-size:clamp(10.5px,2.9vw,12.5px); font-weight:700; letter-spacing:.08em;
+        color:#ffe9c7;
+      }
+
+      /* Scene 8: サビ前・キネティックタイポ＆スピードトンネル */
+      .op-tunnel-scene{ background:radial-gradient(circle at 50% 48%, #d83b22 0%, #6e150c 48%, #120605 100%); }
+      .op-tunnel-tex{
+        position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
+        opacity:.24; mix-blend-mode:luminosity; filter:contrast(1.5);
+      }
+      .op-tunnel-rays{
+        position:absolute; inset:-40%; pointer-events:none;
+        background:repeating-conic-gradient(from 0deg, rgba(255,214,132,.18) 0deg 8deg, transparent 8deg 22deg);
+        animation:opSpinSlow 9s linear infinite;
+      }
+      .op-tunnel-rings{
+        position:absolute; inset:0; display:flex; align-items:center; justify-content:center; pointer-events:none;
+      }
+      .op-pulse-ring{
+        position:absolute; width:120px; height:120px; border-radius:50%;
+        border:2px solid rgba(255,226,164,.75); opacity:0;
+      }
+      .op-scene.active .op-pulse-ring.r1{ animation:opPulseOut 1.15s 0s ease-out infinite; }
+      .op-scene.active .op-pulse-ring.r2{ animation:opPulseOut 1.15s .38s ease-out infinite; }
+      .op-scene.active .op-pulse-ring.r3{ animation:opPulseOut 1.15s .76s ease-out infinite; }
+      @keyframes opPulseOut{ 0%{ transform:scale(.3); opacity:.92; } 100%{ transform:scale(3.6); opacity:0; } }
+      .op-kinetic-stack{
+        position:absolute; inset:0; z-index:3;
+        display:flex; flex-direction:column; align-items:center; justify-content:center;
+        gap:8px; padding:0 16px 46px; text-align:center;
+      }
+      .op-kt-line{
+        font-family:"Avenir Next","Helvetica Neue",sans-serif;
+        font-weight:900; font-style:italic; text-transform:uppercase;
+        line-height:1; letter-spacing:.12em; opacity:0;
+        transform:scale(1.55) skewX(-10deg);
+      }
+      .op-kt-1{ font-size:clamp(12px,3.2vw,15px); color:#ffd89a; letter-spacing:.34em; }
+      .op-kt-2{ font-size:clamp(26px,8.4vw,46px); color:#fff; text-shadow:4px 4px 0 #8a180d, 0 0 24px rgba(255,190,90,.6); }
+      .op-kt-3{ font-size:clamp(19px,5.4vw,28px); color:#1a0a06; background:#ffd28e; padding:5px 18px; box-shadow:0 8px 24px rgba(0,0,0,.45); }
+      .op-kt-4{
+        font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;
+        font-style:normal; font-size:clamp(16px,4.4vw,22px); color:#fff7e8;
+        letter-spacing:.26em; margin-top:6px;
+      }
+      .op-scene.active .op-kt-1{ animation:opKtSlam .42s .05s cubic-bezier(.16,.84,.28,1) forwards; }
+      .op-scene.active .op-kt-2{ animation:opKtSlam .48s .45s cubic-bezier(.16,.84,.28,1) forwards; }
+      .op-scene.active .op-kt-3{ animation:opKtSlam .46s 1.1s cubic-bezier(.16,.84,.28,1) forwards; }
+      .op-scene.active .op-kt-4{ animation:opKtSlam .52s 1.85s cubic-bezier(.16,.84,.28,1) forwards; }
+      @keyframes opKtSlam{
+        0%{ opacity:0; transform:scale(1.6) skewX(-12deg) translateY(12px); filter:blur(5px); }
+        100%{ opacity:1; transform:scale(1) skewX(-6deg) translateY(0); filter:blur(0); }
+      }
+
+      /* Scene 9: 斜めスラント3分割＋独立上部ラベル（見切れ無し） */
+      .op-trio-grid{
+        position:absolute; inset:0 -12%; display:flex; gap:4px; overflow:hidden;
+        background:#fff0d4; transform:skewX(-7deg);
+      }
+      .op-trio-col{
+        position:relative; flex:1 1 0; height:100%; overflow:hidden;
+        background:#160c08; opacity:0;
+      }
+      .op-trio-col.col-1{ transform:translateY(-44px); }
+      .op-trio-col.col-2{ transform:translateY(44px); }
+      .op-trio-col.col-3{ transform:translateY(-44px); }
+      .op-scene.active .op-trio-col.col-1{ animation:opColSlam .52s .04s cubic-bezier(.16,.84,.28,1) forwards; }
+      .op-scene.active .op-trio-col.col-2{ animation:opColSlam .52s .16s cubic-bezier(.16,.84,.28,1) forwards; }
+      .op-scene.active .op-trio-col.col-3{ animation:opColSlam .52s .28s cubic-bezier(.16,.84,.28,1) forwards; }
+      @keyframes opColSlam{ to{ opacity:1; transform:translateY(0); } }
+      .op-trio-col img{
+        position:absolute; inset:0 -18%; width:136%; height:100%;
+        object-fit:cover; object-position:50% 24%; display:block;
+        transform:skewX(7deg) scale(1.16);
+      }
+      .op-trio-col.col-2 img{ object-position:50% 26%; }
+      .op-trio-col.col-3 img{ object-position:50% 22%; }
+      .op-scene.active .op-trio-col img{ animation:opTrioZoom 4.8s ease-out forwards; }
+      @keyframes opTrioZoom{ from{ transform:skewX(7deg) scale(1.2); } to{ transform:skewX(7deg) scale(1.06); } }
+      .op-trio-tint{
+        position:absolute; inset:0; pointer-events:none;
+        background:var(--t-tint); mix-blend-mode:color; opacity:.85;
+      }
+      .op-scene.active .op-trio-tint{ animation:opTintClear 1.4s .35s ease forwards; }
+      @keyframes opTintClear{ to{ opacity:0; } }
+      .op-trio-labels{
+        position:absolute; top:calc(52px + env(safe-area-inset-top)); left:0; right:0; z-index:4;
+        display:grid; grid-template-columns:1.08fr 1fr 0.92fr;
+        padding:6px 6px 14px; pointer-events:none;
+        background:linear-gradient(180deg, rgba(14,8,6,.62), transparent);
+      }
+      .op-trio-tag{
+        text-align:center; white-space:nowrap;
+        font-family:"Avenir Next","Helvetica Neue",sans-serif;
+        font-size:clamp(10px,2.8vw,12px); font-weight:900; letter-spacing:.14em;
+        color:#fffdf6; text-shadow:0 2px 8px rgba(0,0,0,.86);
+      }
+
+      /* Scene 10: ポップアート・グラフィックポスター */
+      .op-poster-scene{ background:linear-gradient(145deg, #d83c24 0%, #a92313 48%, #fff1dc 48.2%, #f5dfc1 100%); }
+      .op-poster-dots{
+        position:absolute; inset:0; pointer-events:none; opacity:.18;
+        background-image:radial-gradient(#240d08 1.3px, transparent 1.3px);
+        background-size:10px 10px;
+      }
+      .op-poster-marquee{
+        position:absolute; left:-18%; right:-18%; top:16%; z-index:1;
+        transform:rotate(-8deg);
+        background:#1d110d; color:#ffd494;
+        font-family:"Avenir Next","Helvetica Neue",sans-serif;
+        font-size:11.5px; font-weight:900; letter-spacing:.22em;
+        padding:6px 0; box-shadow:0 6px 18px rgba(0,0,0,.35); pointer-events:none;
+      }
+      .op-poster-marquee.m2{ top:auto; bottom:24%; background:#d83c24; color:#fff8ec; transform:rotate(6deg); }
+      .op-poster-ring{
+        position:absolute; left:50%; top:46%; width:min(280px,72vw); height:min(280px,72vw);
+        transform:translate(-50%,-50%); z-index:1; pointer-events:none;
+        animation:opSpinCenter 18s linear infinite;
+      }
+      @keyframes opSpinCenter{ from{ transform:translate(-50%,-50%) rotate(0deg); } to{ transform:translate(-50%,-50%) rotate(360deg); } }
+      .op-story-banner{ position:absolute; left:0; right:0; top:calc(58px + env(safe-area-inset-top)); text-align:center; pointer-events:none; z-index:4; }
+      .op-story-en{
+        font-family:"Avenir Next","Helvetica Neue",sans-serif;
+        font-size:clamp(10.5px,2.9vw,13px); font-weight:900; letter-spacing:.3em;
+        color:#fff5e2; background:#1c0f0a;
+        display:inline-block; padding:5px 16px;
+        border:1px solid rgba(255,212,148,.65);
+        box-shadow:0 6px 20px rgba(0,0,0,.38);
+        opacity:0; transform:scaleX(.85);
+      }
+      .op-scene.active .op-story-en{ animation:opBannerPop .55s .08s cubic-bezier(.22,.8,.3,1) forwards; }
+      @keyframes opBannerPop{ to{ opacity:1; transform:scaleX(1); } }
+      .op-story-hero-echo{
+        position:absolute; left:50%; bottom:-6%; height:min(78%, 650px); width:auto; z-index:2;
+        filter:brightness(0) saturate(100%) invert(18%) sepia(84%) saturate(2600%) hue-rotate(356deg) brightness(86%);
+        opacity:0;
+      }
+      .op-scene.active .op-story-hero-echo{ animation:opHeroEcho 3.4s cubic-bezier(.16,.84,.28,1) forwards; }
+      @keyframes opHeroEcho{
+        0%{ opacity:0; transform:translateX(-34%) translateY(16px) scale(.96); }
+        20%{ opacity:.62; transform:translateX(-43%) translateY(4px) scale(1); }
+        100%{ opacity:.45; transform:translateX(-41%) translateY(0) scale(1.03); }
+      }
+      .op-story-hero{
+        position:absolute; left:50%; bottom:-6%;
+        height:min(78%, 650px); width:auto; z-index:3;
+        filter:drop-shadow(0 16px 26px rgba(25,10,4,.48)); opacity:0;
+      }
+      .op-scene.active .op-story-hero{ animation:opStoryHero 3.5s cubic-bezier(.16,.84,.28,1) forwards; }
+      @keyframes opStoryHero{
+        0%{ opacity:0; transform:translateX(-62%) translateY(18px) scale(.96); }
+        18%{ opacity:1; transform:translateX(-50%) translateY(0) scale(1); }
+        100%{ opacity:1; transform:translateX(-50%) translateY(-4px) scale(1.04); }
+      }
+
+      /* Scenes 11–13: スタイリッシュ斜めグラフィック・カットイン帯 */
+      .op-beat-cut{ background:var(--b-bg); }
+      .op-beat-pattern{
+        position:absolute; inset:-20%; pointer-events:none; opacity:.22;
+        background:repeating-linear-gradient(-32deg, var(--b-stripe) 0 12px, transparent 12px 28px);
+        animation:opPatternDrift 4s linear infinite;
+      }
+      @keyframes opPatternDrift{ from{ transform:translateX(0); } to{ transform:translateX(40px); } }
+      .op-beat-giant{
+        position:absolute; left:-8%; right:-8%; top:12%; z-index:1;
+        font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;
+        font-size:clamp(72px,22vw,120px); font-weight:900; line-height:1;
+        color:rgba(255,255,255,.18); white-space:nowrap; pointer-events:none;
+      }
+      .op-scene.active .op-beat-giant{ animation:opGiantGlide 1.6s cubic-bezier(.16,.84,.28,1) forwards; }
+      @keyframes opGiantGlide{ from{ transform:translateX(-14%); } to{ transform:translateX(6%); } }
+      .op-beat-giant-bottom{
+        position:absolute; left:-8%; right:-8%; bottom:16%; z-index:1; text-align:right;
+        font-family:"Avenir Next","Helvetica Neue",sans-serif;
+        font-size:clamp(42px,13vw,68px); font-weight:900; font-style:italic;
+        letter-spacing:.1em; color:rgba(255,255,255,.22); white-space:nowrap; pointer-events:none;
+      }
+      .op-scene.active .op-beat-giant-bottom{ animation:opGiantGlideR 1.6s cubic-bezier(.16,.84,.28,1) forwards; }
+      @keyframes opGiantGlideR{ from{ transform:translateX(14%); } to{ transform:translateX(-6%); } }
+
+      .op-cutin-slice{
+        position:absolute; left:-4%; right:-4%; top:17%; height:56%; z-index:2;
+        overflow:hidden;
+        transform:rotate(-5deg) scaleX(.05);
+        border-top:4px solid #fff7e8; border-bottom:4px solid #fff7e8;
+        box-shadow:0 16px 40px rgba(0,0,0,.62), 0 0 0 8px rgba(0,0,0,.18);
+      }
+      .op-beat-cut.tilt-r .op-cutin-slice{ transform:rotate(5deg) scaleX(.05); }
+      .op-beat-cut.active .op-cutin-slice{ animation:opSliceSnapL .34s cubic-bezier(.16,.84,.28,1) forwards; }
+      .op-beat-cut.tilt-r.active .op-cutin-slice{ animation:opSliceSnapR .34s cubic-bezier(.16,.84,.28,1) forwards; }
+      @keyframes opSliceSnapL{ to{ transform:rotate(-5deg) scaleX(1); } }
+      @keyframes opSliceSnapR{ to{ transform:rotate(5deg) scaleX(1); } }
+      .op-cutin-slice .op-beat-cg, .op-cutin-slice .op-bg-video{
+        position:absolute; inset:-14%; width:128%; height:128%;
+        object-fit:cover; object-position:50% 24%;
+        transform:rotate(5deg) scale(1.24);
+      }
+      .op-beat-cut.tilt-r .op-cutin-slice .op-beat-cg,
+      .op-beat-cut.tilt-r .op-cutin-slice .op-bg-video{ transform:rotate(-5deg) scale(1.24); }
+      .op-beat-cut.active .op-cutin-slice .op-beat-cg{ animation:opBeatZoomL 1.55s cubic-bezier(.16,.84,.28,1) forwards; }
+      .op-beat-cut.tilt-r.active .op-cutin-slice .op-beat-cg{ animation:opBeatZoomR 1.55s cubic-bezier(.16,.84,.28,1) forwards; }
+      @keyframes opBeatZoomL{
+        from{ transform:rotate(5deg) scale(1.42); filter:brightness(1.25) contrast(1.08); }
+        to{ transform:rotate(5deg) scale(1.22); filter:brightness(1.02) contrast(1.04); }
+      }
+      @keyframes opBeatZoomR{
+        from{ transform:rotate(-5deg) scale(1.42); filter:brightness(1.25) contrast(1.08); }
+        to{ transform:rotate(-5deg) scale(1.22); filter:brightness(1.02) contrast(1.04); }
+      }
+      .op-beat-label{
+        position:absolute; top:calc(58px + env(safe-area-inset-top)); right:18px; z-index:4;
+        font-family:"Avenir Next","Helvetica Neue",sans-serif;
+        font-size:clamp(16px,4.6vw,22px); font-weight:900; font-style:italic;
+        letter-spacing:.16em; color:#fff;
+        background:rgba(16,10,8,.72); padding:3px 12px;
+        border-left:3px solid #ffd28e; text-shadow:0 2px 10px rgba(0,0,0,.62);
+      }
+
+      /* Scene 14: 夕焼けクライマックス・アナモルフィックフレア */
+      .op-anamorphic{
+        position:absolute; left:-10%; right:-10%; top:42%; height:4px; z-index:3; pointer-events:none;
+        background:linear-gradient(90deg, transparent, rgba(255,230,175,.92) 38%, #fff 50%, rgba(255,190,115,.92) 62%, transparent);
+        box-shadow:0 0 26px 8px rgba(255,194,108,.55);
+        opacity:0; transform:scaleX(.2);
+      }
+      .op-scene.active .op-anamorphic{ animation:opAnamorphic 2.2s .12s cubic-bezier(.16,.84,.28,1) forwards; }
+      @keyframes opAnamorphic{
+        0%{ opacity:0; transform:scaleX(.15); }
+        28%{ opacity:.95; transform:scaleX(1.1); }
+        100%{ opacity:0; transform:scaleX(1.35); }
+      }
+
+      /* Scene 15: アウトロ（回転SVGクレスト＋ロゴシマー＋自然な2行組） */
+      .op-logo-stage{
+        position:absolute; inset:0; display:flex; flex-direction:column;
+        align-items:center; justify-content:center; text-align:center;
+        padding:24px 20px 56px;
+        background:radial-gradient(ellipse at 50% 45%, rgba(28,14,10,.26), rgba(10,6,8,.7) 78%);
+      }
+      .op-crest-svg{
+        position:absolute; width:min(280px,74vw); height:min(280px,74vw);
+        z-index:0; pointer-events:none; opacity:.45;
+        animation:opSpinSlow 36s linear infinite;
+      }
+      .op-logo-img-wrap{
+        position:relative; width:min(90vw, 520px); z-index:2; overflow:hidden;
+        opacity:0; transform:scale(.88) translateY(10px);
+      }
+      .op-logo-img{
+        width:100%; height:auto; display:block;
+        filter:drop-shadow(0 12px 28px rgba(0,0,0,.62)) drop-shadow(0 0 18px rgba(255,196,115,.28));
+      }
+      .op-logo-sheen{
+        position:absolute; top:-20%; bottom:-20%; left:-45%; width:32%;
+        background:linear-gradient(90deg, transparent, rgba(255,248,225,.52), transparent);
+        transform:skewX(-22deg); pointer-events:none;
+      }
+      .op-scene.active .op-logo-sheen{ animation:opSheenSweep 1.6s 1.6s ease-in-out forwards; }
+      @keyframes opSheenSweep{ to{ left:135%; } }
+      .op-scene.active .op-logo-img-wrap{ animation:opLogoReveal 1.25s .25s cubic-bezier(.16,.84,.28,1) forwards; }
+      @keyframes opLogoReveal{
+        0%{ opacity:0; transform:scale(.86) translateY(14px); filter:brightness(1.5) blur(4px); }
+        65%{ opacity:1; filter:brightness(1.06) blur(0); }
+        100%{ opacity:1; transform:scale(1) translateY(0); filter:brightness(1) blur(0); }
+      }
+      .op-logo-divider{
+        position:relative; z-index:2;
+        width:min(180px, 46vw); height:1.5px; margin:16px auto 12px;
+        background:linear-gradient(90deg, transparent, #ffd28e, transparent);
+        opacity:0; transform:scaleX(0);
+      }
+      .op-scene.active .op-logo-divider{ animation:opRuleExpand .9s .95s ease forwards; }
+      .op-logo-sub{
+        position:relative; z-index:2;
+        font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;
+        color:#fff7eb; font-weight:700; font-size:clamp(12px,3.4vw,14.5px);
+        line-height:1.75; letter-spacing:.1em; margin:0;
+        text-shadow:0 2px 10px rgba(0,0,0,.85); opacity:0;
+      }
+      .op-logo-song{
+        position:relative; z-index:2;
+        font-family:"Avenir Next","Hiragino Sans",sans-serif;
+        color:#ffd498; font-weight:700; letter-spacing:.16em;
+        font-size:clamp(10px,2.8vw,12px); line-height:1.65; margin:10px 0 0; white-space:nowrap;
+        text-shadow:0 1px 8px rgba(0,0,0,.85); opacity:0;
+      }
+      .op-scene.active .op-logo-sub{ animation:opFadeUp .9s 1.1s ease forwards; }
+      .op-scene.active .op-logo-song{ animation:opFadeUp .9s 1.35s ease forwards; }
+
+      /* パーティクルキャンバス＆シネマレターボックス＆フラッシュ */
+      #opFxCanvas{ position:absolute; inset:0; width:100%; height:100%; z-index:4; pointer-events:none; }
+      .op-flash{
+        position:absolute; inset:0; z-index:5; pointer-events:none;
+        background:radial-gradient(circle at center, rgba(255,248,232,.95), rgba(255,214,158,.75));
+        opacity:0;
+      }
+      .op-flash.hit{ animation:opFlashHit .4s cubic-bezier(.16,.84,.28,1) forwards; }
+      @keyframes opFlashHit{ 0%{ opacity:.84; } 100%{ opacity:0; } }
+
+      .op-fadeout-curtain{
+        position:absolute; inset:0; z-index:7; pointer-events:none;
+        background:#0b0706; opacity:0; transition:opacity 2.4s ease;
+      }
+      .op-fadeout-curtain.show{ opacity:1; }
+
+      .op-bar-top, .op-bar-bottom{
+        position:absolute; left:0; right:0; z-index:6; pointer-events:none;
+        background:#0a0605; transition:height .8s cubic-bezier(.22,.8,.3,1);
+      }
+      .op-bar-top{ top:0; height:calc(24px + env(safe-area-inset-top)); }
+      .op-bar-bottom{ bottom:0; height:calc(28px + env(safe-area-inset-bottom)); }
+      #opScreen.is-climax .op-bar-top{ height:calc(14px + env(safe-area-inset-top)); }
+      #opScreen.is-climax .op-bar-bottom{ height:calc(16px + env(safe-area-inset-bottom)); }
+
+      .op-shade{
+        position:absolute; inset:0; z-index:4; pointer-events:none;
+        background:linear-gradient(180deg, rgba(8,5,4,.34) 0%, rgba(8,5,4,0) 22%, rgba(8,5,4,0) 62%, rgba(8,5,4,.76) 100%);
+      }
+
+      /* 上部プログレスバー＆操作ボタン */
       .op-top{
-        position:absolute; top:0; left:0; right:0; z-index:6;
-        padding:calc(10px + env(safe-area-inset-top)) 12px 0;
+        position:absolute; top:0; left:0; right:0; z-index:9;
+        padding:env(safe-area-inset-top) 0 0;
         display:flex; flex-direction:column; gap:10px;
       }
-      .op-progress{ height:5px; background:rgba(255,255,255,.28); border-radius:999px; overflow:hidden; }
-      #opProgressBar{ display:block; height:100%; width:0; background:#ffb03a; border-radius:999px; }
-      .op-btns{ display:flex; gap:8px; justify-content:flex-end; }
-      .op-skip{ background:rgba(216,64,42,.88); border-color:#ffd9a8; }
-      /* キャラ名は画面の隅ではなく、立ち絵の右そば（肩〜腕の高さ）に
-         名札のように寄せて置く。名前と役割を2段にして幅を抑え、
-         狭い画面でも立ち絵にくっついて見える位置に収める */
-      .op-caption{
-        position:absolute; top:43%; left:calc(50% + clamp(60px, 10vw, 104px));
-        margin:0; z-index:6;
-        display:flex; flex-direction:column; gap:1px;
-        background:rgba(30,20,14,.68); color:#fff7ec;
-        border:1.5px solid rgba(255,217,168,.75); border-radius:14px;
-        padding:8px 14px 9px;
-        box-shadow:0 10px 22px rgba(0,0,0,.35);
-        pointer-events:none;
+      .op-progress{ height:3px; background:rgba(255,255,255,.18); overflow:hidden; }
+      #opProgressBar{
+        display:block; height:100%; width:0;
+        background:linear-gradient(90deg, #ffbe55, #ff6c42);
+        box-shadow:0 0 10px rgba(255,156,74,.8);
       }
-      .op-cap-name{ font-size:16px; font-weight:900; letter-spacing:.04em; line-height:1.3; white-space:nowrap; }
-      .op-cap-role{ font-size:11px; font-weight:800; color:#ffd9a8; letter-spacing:.08em; line-height:1.3; white-space:nowrap; }
-      /* 出し方：ふわっと浮き出る（透けながら少し下から浮き上がる） */
-      .op-caption.float-in{ animation:opCaptionFloat .9s cubic-bezier(.22,.8,.3,1) both; }
-      @keyframes opCaptionFloat{
-        0%{ opacity:0; transform:translateY(18px) scale(.95); }
-        55%{ opacity:1; }
-        100%{ opacity:1; transform:translateY(0) scale(1); }
+      .op-btns{ display:flex; gap:8px; justify-content:flex-end; padding:0 12px; }
+      .op-btns .top-btn{
+        background:rgba(16,10,8,.56); border:1.5px solid rgba(255,232,200,.52);
+        font-size:12.5px; padding:6px 13px; min-height:36px;
+        backdrop-filter:blur(6px);
       }
-      @media (max-width:560px){
-        .op-caption{ top:41%; left:calc(50% + 46px); padding:7px 12px 8px; }
-        .op-cap-name{ font-size:14.5px; }
-      }
+      .op-skip{ background:rgba(216,64,42,.82) !important; border-color:rgba(255,220,174,.82) !important; }
+
+      /* キネティック歌詞（シネマティック明朝タイポ） */
       .op-lyric-wrap{
-        position:absolute; left:16px; right:16px; bottom:calc(20px + env(safe-area-inset-bottom));
-        z-index:6; text-align:center;
+        position:absolute; left:18px; right:18px;
+        bottom:calc(38px + env(safe-area-inset-bottom));
+        z-index:8; text-align:center; pointer-events:none;
       }
       .op-lyric{
-        display:inline-block; margin:0; max-width:100%;
-        background:rgba(24,14,10,.74); color:#fff;
-        border:2px solid rgba(255,217,168,.5); border-radius:18px;
-        padding:10px 20px; font-size:clamp(18px,5.2vw,26px); font-weight:900;
-        line-height:1.5; letter-spacing:.03em; text-shadow:0 2px 6px rgba(0,0,0,.5);
+        display:inline-block; position:relative; margin:0; max-width:100%;
+        padding:6px 12px 10px;
+        font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",Georgia,serif;
+        font-size:clamp(15px,4.2vw,22px); font-weight:800;
+        line-height:1.5; letter-spacing:.07em; color:#fffdf8;
+        white-space:pre; text-align:center;
+        text-shadow:0 2px 14px rgba(0,0,0,.92), 0 0 26px rgba(18,8,4,.75);
       }
-      .op-lyric.swap{ animation:opLyricIn .45s ease; }
-      @keyframes opLyricIn{ from{ opacity:0; transform:translateY(10px); } to{ opacity:1; transform:translateY(0); } }
-      .op-note{ margin:9px 0 0; font-size:11.5px; font-weight:700; color:#ffd9a8; text-shadow:0 1px 4px rgba(0,0,0,.8); }
+      .op-lyric::after{
+        content:""; position:absolute; left:14%; right:14%; bottom:0; height:1.5px;
+        background:linear-gradient(90deg, transparent, rgba(255,214,148,.9), transparent);
+        transform:scaleX(0); transform-origin:center;
+      }
+      .op-lyric.swap{ animation:opLyricKinetic .52s cubic-bezier(.22,.8,.3,1) forwards; }
+      .op-lyric.swap::after{ animation:opLyricLine .65s .08s cubic-bezier(.22,.8,.3,1) forwards; }
+      .op-lyric.chorus{
+        font-size:clamp(20px,5.8vw,29px); color:#fff5df;
+        text-shadow:0 2px 16px rgba(168,36,16,.75), 0 2px 10px rgba(0,0,0,.92), 0 0 24px rgba(255,186,102,.45);
+      }
+      @keyframes opLyricKinetic{
+        from{ opacity:0; transform:translateY(11px); filter:blur(5px); letter-spacing:.15em; }
+        to{ opacity:1; transform:translateY(0); filter:blur(0); letter-spacing:.09em; }
+      }
+      @keyframes opLyricLine{ from{ transform:scaleX(0); opacity:0; } to{ transform:scaleX(1); opacity:1; } }
+      .op-note{ margin:8px 0 0; font-size:11px; font-weight:700; color:#ffd9a8; text-shadow:0 1px 4px rgba(0,0,0,.85); }
+
       @media (prefers-reduced-motion: reduce){
-        .op-slide.active .op-bg{ animation:none; }
-        .op-lyric.swap{ animation:none; }
-        .op-caption.float-in{ animation:none; }
+        .op-scene *, .op-flash.hit, .op-lyric.swap, .op-lyric.swap::after{ animation:none !important; }
+        .op-shutter-wipe{ display:none !important; }
+        .op-scene.active .op-slate-hud,
+        .op-scene.active .op-intro-eyebrow,
+        .op-scene.active .op-intro-main,
+        .op-scene.active .op-vf-corners,
+        .op-scene.active .op-thermal-hud,
+        .op-scene.active .op-cinema-strip,
+        .op-scene.active .op-stamp,
+        .op-scene.active .op-char-card,
+        .op-scene.active .op-kt-line,
+        .op-scene.active .op-trio-col,
+        .op-scene.active .op-story-en,
+        .op-scene.active .op-story-hero,
+        .op-scene.active .op-cutin-slice,
+        .op-scene.active .op-logo-img-wrap,
+        .op-scene.active .op-logo-sub,
+        .op-scene.active .op-logo-song{ opacity:1 !important; transform:none !important; clip-path:none !important; }
       }
       @media (max-height:700px){
         #endCard{ max-height:29dvh; }
@@ -658,28 +1601,434 @@
         </div>
       </section>
 
-      <!-- オープニング画面（歌入りOP「あかいろのときめき」／音源は assets/op-song.mp3・68.6秒） -->
+      <!-- オープニング画面（スタイリッシュOP v5・コード演出強化版／音源は assets/op-song.mp3・68.6秒） -->
       <section class="screen" id="opScreen" aria-label="オープニング">
         <div class="op-stage">
-          <div class="op-slide"><img class="op-bg" src="assets/top-shop.jpg?v=20261111e" alt="" /></div>
-          <div class="op-slide"><img class="op-bg" src="assets/scene-evening.jpg?v=20261111e" alt="" /></div>
-          <div class="op-slide"><img class="op-bg" src="assets/scene-interior.jpg?v=20261111e" alt="" /><img class="op-char" src="assets/shiori-body.png?v=20261111e" alt="朝倉栞" /></div>
-          <div class="op-slide"><img class="op-bg" src="assets/top-shop.jpg?v=20261111e" alt="" /><img class="op-char" src="assets/hina-body.png?v=20261111e" alt="小日向陽菜" /></div>
-          <div class="op-slide"><img class="op-bg" src="assets/scene-interior.jpg?v=20261111e" alt="" /><img class="op-char" src="assets/tsumugi-body.png?v=20261111e" alt="白瀬紬" /></div>
-          <div class="op-slide"><img class="op-bg" src="assets/scene-interior.jpg?v=20261111e" alt="" /><img class="op-char" src="assets/master-body.png?v=20261111e" alt="マスター" /></div>
-          <div class="op-slide"><img class="op-bg" src="assets/top-shop.jpg?v=20261111e" alt="" /><img class="op-char" src="assets/hero-body.png?v=20261111e" alt="主人公" /></div>
-          <div class="op-slide"><img class="op-bg" src="assets/scene-interior.jpg?v=20261111e" alt="" /></div>
-          <div class="op-slide"><img class="op-bg" src="assets/scene-night.jpg?v=20261111e" alt="" /></div>
-          <div class="op-slide">
-            <img class="op-bg" src="assets/top-shop.jpg?v=20261111e" alt="" />
-            <div class="op-logo">
-              <p class="op-logo-song">オープニングテーマ「あかいろのときめき」</p>
-              <p class="op-logo-title"><span class="op-line">ピザ屋バイトと</span><span class="op-line">3人の常連さん</span></p>
-              <p class="op-logo-sub">〜 赤いコンテナのお店で始まる、短編ラブストーリー 〜</p>
+          <!-- Scene 0: 斜めシャッター＋SVGラインアート＋フィルムスレート -->
+          <div class="op-scene" data-scene="0">
+            <img class="op-bg op-cam-pull" src="assets/top-shop.jpg?v=20261111e" alt="" />
+            <div class="op-flare"></div>
+            <div class="op-shutter-wipe"></div>
+            <div class="op-slate-hud">
+              <span><i class="op-rec-dot"></i>REC // OP-01</span>
+              <span>AKAIRO CONTAINER</span>
+            </div>
+            <div class="op-intro-card">
+              <svg class="op-intro-svg" viewBox="0 0 140 62" aria-hidden="true">
+                <path class="op-draw-path" d="M14 52 H126 V20 H14 Z M10 20 L70 8 L130 20 M38 52 V32 H64 V52 M78 30 H112 V42 H78 Z" />
+              </svg>
+              <p class="op-intro-eyebrow">AKAIRO PIZZA PRESENTS</p>
+              <div class="op-intro-rule"></div>
+              <p class="op-intro-main">あかいろのときめき</p>
+            </div>
+          </div>
+
+          <!-- Scene 1: 赤いピザ窯＋ライブ温度HUD＋ビューファインダー -->
+          <div class="op-scene" data-scene="1">
+            <img class="op-bg op-cam-push" src="assets/op-oven-pizza.jpg?v=20261213v2" alt="赤いピザ窯と焼きたてのマルゲリータ" />
+            <div class="op-oven-glow"></div>
+            <div class="op-vf-corners"></div>
+            <p class="op-stamp">OPENING // STONE OVEN</p>
+            <div class="op-thermal-hud">
+              <span class="op-thermal-temp" id="opOvenTemp">450°C</span>
+              <span class="op-thermal-sub">STONE HEARTH READY</span>
+            </div>
+          </div>
+
+          <!-- Scene 2: Aメロ1（夕暮れの赤いコンテナ・フローティングシネマ帯＋プリズム光漏れ） -->
+          <div class="op-scene" data-scene="2">
+            <img class="op-scene2-blur" src="assets/scene-evening.jpg?v=20261111e" alt="" />
+            <div class="op-cinema-strip">
+              <img class="op-bg op-cam-drift" src="assets/scene-evening.jpg?v=20261111e" alt="" />
+              <div class="op-prism-bar"></div>
+            </div>
+            <p class="op-stamp">SCENE 01 // EVENING GLOW</p>
+          </div>
+
+          <!-- Scene 3: 主人公（純正透過4表情コラージュ＋真剣スラッシュ） -->
+          <div class="op-scene op-cg-scene op-expr-scene expr-right" data-scene="3" style="--c-edge:rgba(196,52,32,.34);--c-bar:#e0543a;--c-sub:#ffd29e;--bg-pos:38% 22%;--scene-dur:4.1s;--sl-delay:1.65s;--sl-rot:5.2deg;--sl-bg:linear-gradient(260deg,rgba(46,16,14,.96) 0%,rgba(164,46,32,.95) 48%,rgba(226,96,64,.96) 100%);--sl-top:#ffd29e;--sl-bot:#e0543a;--sl-pill-bg:#ffd29e;--sl-pill-fg:#2d100c;--sl-glow:#ffae7a;">
+            <div class="op-cg-mask">
+              <img class="op-bg" src="assets/op-scene-hero.jpg?v=20261213v2" alt="エプロンを直す主人公" />
+            </div>
+            <div class="op-char-ticker" style="--t-bg:rgba(224,84,58,.92);--t-fg:#fff8ef;"><div class="op-ticker-track"><span>NEW STAFF ★ AKAIRO PIZZA ★ FIRST APRON ★ STONE OVEN ★ NEW STAFF ★ AKAIRO PIZZA ★ FIRST APRON ★ STONE OVEN ★</span><span>NEW STAFF ★ AKAIRO PIZZA ★ FIRST APRON ★ STONE OVEN ★ NEW STAFF ★ AKAIRO PIZZA ★ FIRST APRON ★ STONE OVEN ★</span></div></div>
+
+            <div class="op-expr-rail" aria-hidden="true"></div>
+            <div class="op-expr-stack" aria-hidden="true">
+              <div class="op-expr-card" style="--ec-bg:linear-gradient(145deg,#dc5e42,#922b1e);--ec-rot:2.2deg;--ec-delay:.10s;">
+                <span class="op-expr-tag">01 FRESH</span>
+                <img src="assets/hero-normal-s2.png" alt="" />
+              </div>
+              <div class="op-expr-card" style="--ec-bg:linear-gradient(145deg,#e29b4a,#a2581d);--ec-rot:-2.0deg;--ec-delay:.42s;">
+                <span class="op-expr-tag">02 PANIC</span>
+                <img src="assets/hero-panic-s2.png" alt="" />
+              </div>
+              <div class="op-expr-card" style="--ec-bg:linear-gradient(145deg,#cc7668,#843b34);--ec-rot:1.8deg;--ec-delay:.74s;">
+                <span class="op-expr-tag">03 SHY</span>
+                <img src="assets/hero-shy-s2.png" alt="" />
+              </div>
+            </div>
+
+            <div class="op-blush-beam" aria-hidden="true"></div>
+            <div class="op-blush-slash" aria-hidden="true">
+              <div class="op-blush-band">
+                <div class="op-blush-bgword">SERIOUS // 04</div>
+                <div class="op-blush-copy">
+                  <span class="op-blush-pill">HEART // 04</span>
+                  <span class="op-blush-title">SERIOUS</span>
+                  <span class="op-blush-sub">一歩ずつ、前へ</span>
+                </div>
+              </div>
+              <img class="op-blush-portrait" src="assets/hero-serious-s2.png" alt="" />
+              <svg class="op-blush-spark sp1" viewBox="0 0 24 24"><path d="M12 1 L14.6 9.4 L23 12 L14.6 14.6 L12 23 L9.4 14.6 L1 12 L9.4 9.4 Z" fill="#fff7e2"/></svg>
+              <svg class="op-blush-spark sp2" viewBox="0 0 24 24"><path d="M12 1 L14.6 9.4 L23 12 L14.6 14.6 L12 23 L9.4 14.6 L1 12 L9.4 9.4 Z" fill="#ffd29e"/></svg>
+            </div>
+
+            <div class="op-cg-accent"></div>
+            <div class="op-cg-stripe"></div>
+            <div class="op-watermark">PROTAGONIST</div>
+            <div class="op-char-card">
+              <span class="op-char-num">00 // NEW STAFF</span>
+              <span class="op-char-name" id="opHeroName">ハルト</span>
+              <span class="op-char-meta">主人公・新人バイト</span>
+            </div>
+          </div>
+
+          <!-- Scene 4: 朝倉栞（純正透過4表情コラージュ＋照れ顔スラッシュ） -->
+          <div class="op-scene op-cg-scene op-expr-scene align-right" data-scene="4" style="--c-edge:rgba(92,114,62,.36);--c-bar:#8fa864;--c-sub:#f5e0b2;--bg-pos:62% 24%;--scene-dur:2.2s;--sl-delay:.94s;--sl-rot:-5.2deg;--sl-bg:linear-gradient(100deg,rgba(64,34,36,.95) 0%,rgba(164,84,84,.94) 46%,rgba(226,144,128,.96) 100%);--sl-top:#f7e4bc;--sl-bot:#8fa864;--sl-pill-bg:#f7e4bc;--sl-pill-fg:#2b1514;--sl-glow:#ffd28e;">
+            <div class="op-cg-mask">
+              <img class="op-bg" src="assets/op-scene-shiori.jpg?v=20261213v2" alt="カウンター越しに微笑む朝倉栞" />
+            </div>
+            <svg class="op-ring-svg" viewBox="0 0 100 100" aria-hidden="true">
+              <circle cx="50" cy="50" r="42" fill="none" stroke="#f5e0b2" stroke-width="1" stroke-dasharray="6 4" />
+              <circle cx="50" cy="50" r="32" fill="none" stroke="#8fa864" stroke-width="1.5" stroke-dasharray="28 12" />
+            </svg>
+            <div class="op-char-ticker" style="--t-bg:rgba(143,168,100,.92);--t-fg:#161f0e;"><div class="op-ticker-track"><span>SHIORI ASAKURA ★ SENPAI ★ SICILIANA ★ GENTLE SMILE ★ SHIORI ASAKURA ★ SENPAI ★ SICILIANA ★ GENTLE SMILE ★</span><span>SHIORI ASAKURA ★ SENPAI ★ SICILIANA ★ GENTLE SMILE ★ SHIORI ASAKURA ★ SENPAI ★ SICILIANA ★ GENTLE SMILE ★</span></div></div>
+
+            <div class="op-expr-rail" aria-hidden="true"></div>
+            <div class="op-expr-stack" aria-hidden="true">
+              <div class="op-expr-card" style="--ec-bg:linear-gradient(145deg,#99b36b,#5d7337);--ec-rot:-2.4deg;--ec-delay:.06s;">
+                <span class="op-expr-tag">01 SMILE</span>
+                <img src="assets/shiori-normal-s2.png" alt="" />
+              </div>
+              <div class="op-expr-card" style="--ec-bg:linear-gradient(145deg,#e2b561,#a67427);--ec-rot:2.0deg;--ec-delay:.28s;">
+                <span class="op-expr-tag">02 TEASE</span>
+                <img src="assets/shiori-tease-s2.png" alt="" />
+              </div>
+              <div class="op-expr-card" style="--ec-bg:linear-gradient(145deg,#7e8f9e,#47525e);--ec-rot:-1.8deg;--ec-delay:.50s;">
+                <span class="op-expr-tag">03 HONNE</span>
+                <img src="assets/shiori-honne-s2.png" alt="" />
+              </div>
+            </div>
+
+            <div class="op-blush-beam" aria-hidden="true"></div>
+            <div class="op-blush-slash" aria-hidden="true">
+              <div class="op-blush-band">
+                <div class="op-blush-bgword">BLUSH // 04</div>
+                <div class="op-blush-copy">
+                  <span class="op-blush-pill">GAP // 04</span>
+                  <span class="op-blush-title">BLUSH</span>
+                  <span class="op-blush-sub">ふと見せる照れ顔</span>
+                </div>
+              </div>
+              <img class="op-blush-portrait" src="assets/shiori-shy-s2.png" alt="" />
+              <svg class="op-blush-spark sp1" viewBox="0 0 24 24"><path d="M12 1 L14.6 9.4 L23 12 L14.6 14.6 L12 23 L9.4 14.6 L1 12 L9.4 9.4 Z" fill="#fff7e2"/></svg>
+              <svg class="op-blush-spark sp2" viewBox="0 0 24 24"><path d="M12 1 L14.6 9.4 L23 12 L14.6 14.6 L12 23 L9.4 14.6 L1 12 L9.4 9.4 Z" fill="#ffd9a0"/></svg>
+            </div>
+
+            <div class="op-cg-accent"></div>
+            <div class="op-cg-stripe"></div>
+            <div class="op-watermark">SHIORI</div>
+            <div class="op-char-card">
+              <span class="op-char-num">01 // SENPAI</span>
+              <span class="op-char-name">朝倉 栞</span>
+              <span class="op-char-meta">先輩・いつもの：シシリアーナ</span>
+            </div>
+          </div>
+
+          <!-- Scene 5: 小日向陽菜（純正透過4表情コラージュ＋太陽の照れ笑いスラッシュ） -->
+          <div class="op-scene op-cg-scene op-expr-scene expr-right" data-scene="5" style="--c-edge:rgba(218,144,24,.34);--c-bar:#f0a830;--c-sub:#ffe0a3;--bg-pos:36% 22%;--scene-dur:2.4s;--sl-delay:1.00s;--sl-rot:5.2deg;--sl-bg:linear-gradient(260deg,rgba(78,38,10,.95) 0%,rgba(212,124,28,.95) 48%,rgba(246,184,68,.96) 100%);--sl-top:#fff1c4;--sl-bot:#e0543a;--sl-pill-bg:#fff1c4;--sl-pill-fg:#3a1d06;--sl-glow:#ffe092;">
+            <div class="op-cg-mask">
+              <img class="op-bg" src="assets/op-scene-hina.jpg?v=20261213v2" alt="元気に手を振る小日向陽菜" />
+            </div>
+            <div class="op-char-ticker" style="--t-bg:rgba(240,168,48,.92);--t-fg:#241309;"><div class="op-ticker-track"><span>SUNNY SMILE ★ MARGHERITA ★ HINA KOHINATA ★ CLASSMATE ★ SUNNY SMILE ★ MARGHERITA ★ HINA KOHINATA ★ CLASSMATE ★</span><span>SUNNY SMILE ★ MARGHERITA ★ HINA KOHINATA ★ CLASSMATE ★ SUNNY SMILE ★ MARGHERITA ★ HINA KOHINATA ★ CLASSMATE ★</span></div></div>
+
+            <div class="op-expr-rail" aria-hidden="true"></div>
+            <div class="op-expr-stack" aria-hidden="true">
+              <div class="op-expr-card" style="--ec-bg:linear-gradient(145deg,#f3b746,#b97618);--ec-rot:2.4deg;--ec-delay:.06s;">
+                <span class="op-expr-tag">01 SUNNY</span>
+                <img src="assets/hina-normal-s2.png" alt="" />
+              </div>
+              <div class="op-expr-card" style="--ec-bg:linear-gradient(145deg,#e46e4c,#a63820);--ec-rot:-2.0deg;--ec-delay:.30s;">
+                <span class="op-expr-tag">02 YUMMY</span>
+                <img src="assets/hina-excited-s2.png" alt="" />
+              </div>
+              <div class="op-expr-card" style="--ec-bg:linear-gradient(145deg,#99b56a,#5c7536);--ec-rot:1.8deg;--ec-delay:.54s;">
+                <span class="op-expr-tag">03 THINK</span>
+                <img src="assets/hina-serious-s2.png" alt="" />
+              </div>
+            </div>
+
+            <div class="op-blush-beam" aria-hidden="true"></div>
+            <div class="op-blush-slash" aria-hidden="true">
+              <div class="op-blush-band">
+                <div class="op-blush-bgword">SUNNY // 04</div>
+                <div class="op-blush-copy">
+                  <span class="op-blush-pill">BRIGHT // 04</span>
+                  <span class="op-blush-title">SUNNY</span>
+                  <span class="op-blush-sub">太陽みたいな照れ笑い</span>
+                </div>
+              </div>
+              <img class="op-blush-portrait" src="assets/hina-shy-s2.png" alt="" />
+              <svg class="op-blush-spark sp1" viewBox="0 0 24 24"><path d="M12 1 L14.6 9.4 L23 12 L14.6 14.6 L12 23 L9.4 14.6 L1 12 L9.4 9.4 Z" fill="#fff9e6"/></svg>
+              <svg class="op-blush-spark sp2" viewBox="0 0 24 24"><path d="M12 1 L14.6 9.4 L23 12 L14.6 14.6 L12 23 L9.4 14.6 L1 12 L9.4 9.4 Z" fill="#ffe29a"/></svg>
+            </div>
+
+            <div class="op-cg-accent"></div>
+            <div class="op-cg-stripe"></div>
+            <div class="op-watermark">HINA</div>
+            <div class="op-char-card">
+              <span class="op-char-num">02 // CLASSMATE</span>
+              <span class="op-char-name">小日向 陽菜</span>
+              <span class="op-char-meta">同級生・いつもの：マルゲリータ</span>
+            </div>
+          </div>
+
+          <!-- Scene 6: 白瀬紬（純正透過4表情コラージュ＋満面の笑顔スラッシュ） -->
+          <div class="op-scene op-cg-scene op-expr-scene align-right" data-scene="6" style="--c-edge:rgba(68,86,124,.38);--c-bar:#7e98c9;--c-sub:#dce8ff;--bg-pos:64% 24%;--scene-dur:3.7s;--sl-delay:1.55s;--sl-rot:-5.2deg;--sl-bg:linear-gradient(100deg,rgba(24,34,58,.96) 0%,rgba(74,104,156,.95) 48%,rgba(148,176,222,.96) 100%);--sl-top:#e8f0ff;--sl-bot:#f2c98a;--sl-pill-bg:#e8f0ff;--sl-pill-fg:#121e36;--sl-glow:#cfe0ff;">
+            <div class="op-cg-mask">
+              <img class="op-bg" src="assets/op-scene-tsumugi.jpg?v=20261213v2" alt="メモ帳を抱える白瀬紬" />
+            </div>
+            <svg class="op-notebook-svg" viewBox="0 0 360 640" preserveAspectRatio="none" aria-hidden="true">
+              <line class="op-nb-line" x1="22" y1="30" x2="22" y2="520" />
+              <line class="op-nb-line" x1="12" y1="84" x2="170" y2="84" />
+              <line class="op-nb-line" x1="12" y1="112" x2="140" y2="112" />
+              <line class="op-nb-line" x1="12" y1="140" x2="110" y2="140" />
+            </svg>
+            <div class="op-char-ticker" style="--t-bg:rgba(126,152,201,.92);--t-fg:#0d1524;"><div class="op-ticker-track"><span>TSUMUGI SHIRASE ★ KOUHAI ★ AN-BUTTER PIZZA ★ NOTEBOOK ★ TSUMUGI SHIRASE ★ KOUHAI ★ AN-BUTTER PIZZA ★ NOTEBOOK ★</span><span>TSUMUGI SHIRASE ★ KOUHAI ★ AN-BUTTER PIZZA ★ NOTEBOOK ★ TSUMUGI SHIRASE ★ KOUHAI ★ AN-BUTTER PIZZA ★ NOTEBOOK ★</span></div></div>
+
+            <div class="op-expr-rail" aria-hidden="true"></div>
+            <div class="op-expr-stack" aria-hidden="true">
+              <div class="op-expr-card" style="--ec-bg:linear-gradient(145deg,#7e98c9,#455c87);--ec-rot:-2.2deg;--ec-delay:.10s;">
+                <span class="op-expr-tag">01 CALM</span>
+                <img src="assets/tsumugi-normal-s2.png" alt="" />
+              </div>
+              <div class="op-expr-card" style="--ec-bg:linear-gradient(145deg,#9a92b8,#595278);--ec-rot:2.0deg;--ec-delay:.40s;">
+                <span class="op-expr-tag">02 FLUSTER</span>
+                <img src="assets/tsumugi-confused-s2.png" alt="" />
+              </div>
+              <div class="op-expr-card" style="--ec-bg:linear-gradient(145deg,#cbb090,#886b4c);--ec-rot:-1.8deg;--ec-delay:.70s;">
+                <span class="op-expr-tag">03 MEMO</span>
+                <img src="assets/tsumugi-shy-s2.png" alt="" />
+              </div>
+            </div>
+
+            <div class="op-blush-beam" aria-hidden="true"></div>
+            <div class="op-blush-slash" aria-hidden="true">
+              <div class="op-blush-band">
+                <div class="op-blush-bgword">BLOOM // 04</div>
+                <div class="op-blush-copy">
+                  <span class="op-blush-pill">BLOOM // 04</span>
+                  <span class="op-blush-title">SMILE</span>
+                  <span class="op-blush-sub">広がる、笑顔の世界</span>
+                </div>
+              </div>
+              <img class="op-blush-portrait" src="assets/tsumugi-smile-s2.png" alt="" />
+              <svg class="op-blush-spark sp1" viewBox="0 0 24 24"><path d="M12 1 L14.6 9.4 L23 12 L14.6 14.6 L12 23 L9.4 14.6 L1 12 L9.4 9.4 Z" fill="#ffffff"/></svg>
+              <svg class="op-blush-spark sp2" viewBox="0 0 24 24"><path d="M12 1 L14.6 9.4 L23 12 L14.6 14.6 L12 23 L9.4 14.6 L1 12 L9.4 9.4 Z" fill="#dce8ff"/></svg>
+            </div>
+
+            <div class="op-cg-accent"></div>
+            <div class="op-cg-stripe"></div>
+            <div class="op-watermark">TSUMUGI</div>
+            <div class="op-char-card">
+              <span class="op-char-num">03 // KOUHAI</span>
+              <span class="op-char-name">白瀬 紬</span>
+              <span class="op-char-meta">後輩・いつもの：あんバターピザ</span>
+            </div>
+          </div>
+
+          <!-- Scene 7: マスター（店長・完全リメイク：店内背景＋純正立ち絵＋純正4表情＋職人スラッシュ） -->
+          <div class="op-scene op-cg-scene op-expr-scene op-s7-master align-right" data-scene="7" style="--c-edge:rgba(184,66,44,.36);--c-bar:#de5a3c;--c-sub:#ffd49c;--scene-dur:3.5s;--sl-delay:1.48s;--sl-rot:-5.2deg;--sl-bg:linear-gradient(100deg,rgba(26,14,10,.97) 0%,rgba(138,44,24,.95) 50%,rgba(218,112,48,.96) 100%);--sl-top:#ffd49c;--sl-bot:#de5a3c;--sl-pill-bg:#ffd49c;--sl-pill-fg:#280e08;--sl-glow:#ffb86c;">
+            <div class="op-cg-mask">
+              <img class="op-bg" src="assets/scene-interior.jpg?v=20261111e" alt="あかいろピザ店内" />
+            </div>
+            <div class="op-master-warmth" aria-hidden="true"></div>
+            <div class="op-master-frame"></div>
+
+            <svg class="op-master-crest" viewBox="0 0 120 120" aria-hidden="true">
+              <defs><path id="masterStampPath" d="M 60,60 m -44,0 a 44,44 0 1,1 88,0 a 44,44 0 1,1 -88,0" /></defs>
+              <circle cx="60" cy="60" r="54" fill="none" stroke="#ffd49c" stroke-width="1" stroke-dasharray="4 3" />
+              <circle cx="60" cy="60" r="34" fill="none" stroke="#de5a3c" stroke-width="1.5" />
+              <text fill="#ffe6bf" font-size="8.4" font-weight="800" letter-spacing="2.4">
+                <textPath href="#masterStampPath">AKAIRO PIZZA ★ MASTER CRAFT ★ 450°C HEARTH ★ </textPath>
+              </text>
+            </svg>
+
+            <div class="op-master-stand-wrap" aria-hidden="true">
+              <img class="op-master-echo" src="assets/master-body.png" alt="" />
+              <img class="op-master-stand" src="assets/master-body.png" alt="マスター" />
+            </div>
+
+            <div class="op-char-ticker" style="--t-bg:rgba(222,90,60,.94);--t-fg:#fff7eb;"><div class="op-ticker-track"><span>MASTER ★ AKAIRO PIZZA OWNER ★ STONE BAKED ★ 450°C CRAFT ★ MASTER ★ AKAIRO PIZZA OWNER ★ STONE BAKED ★ 450°C CRAFT ★</span><span>MASTER ★ AKAIRO PIZZA OWNER ★ STONE BAKED ★ 450°C CRAFT ★ MASTER ★ AKAIRO PIZZA OWNER ★ STONE BAKED ★ 450°C CRAFT ★</span></div></div>
+
+            <div class="op-expr-rail" aria-hidden="true"></div>
+            <div class="op-expr-stack" aria-hidden="true">
+              <div class="op-expr-card" style="--ec-bg:linear-gradient(145deg,#d95c3c,#8a2c18);--ec-rot:-2.2deg;--ec-delay:.12s;">
+                <span class="op-expr-tag">01 WELCOME</span>
+                <img src="assets/master-normal-s2.png" alt="" />
+              </div>
+              <div class="op-expr-card" style="--ec-bg:linear-gradient(145deg,#e49a3c,#9e5614);--ec-rot:2.0deg;--ec-delay:.42s;">
+                <span class="op-expr-tag">02 CHEER</span>
+                <img src="assets/master-genki-s2.png" alt="" />
+              </div>
+              <div class="op-expr-card" style="--ec-bg:linear-gradient(145deg,#8c644c,#4f3324);--ec-rot:-1.8deg;--ec-delay:.72s;">
+                <span class="op-expr-tag">03 WARM</span>
+                <img src="assets/master-warm-s2.png" alt="" />
+              </div>
+            </div>
+
+            <div class="op-blush-beam" aria-hidden="true"></div>
+            <div class="op-blush-slash" aria-hidden="true">
+              <div class="op-blush-band">
+                <div class="op-blush-bgword">CRAFT // 450°C</div>
+                <div class="op-blush-copy">
+                  <span class="op-blush-pill">450°C // 04</span>
+                  <span class="op-blush-title">CRAFT</span>
+                  <span class="op-blush-sub">窯の前、職人の顔</span>
+                </div>
+              </div>
+              <img class="op-blush-portrait" src="assets/master-craft-s2.png" alt="" />
+              <svg class="op-blush-spark sp1" viewBox="0 0 24 24"><path d="M12 1 L14.6 9.4 L23 12 L14.6 14.6 L12 23 L9.4 14.6 L1 12 L9.4 9.4 Z" fill="#fff5d8"/></svg>
+              <svg class="op-blush-spark sp2" viewBox="0 0 24 24"><path d="M12 1 L14.6 9.4 L23 12 L14.6 14.6 L12 23 L9.4 14.6 L1 12 L9.4 9.4 Z" fill="#ffb86c"/></svg>
+            </div>
+
+            <div class="op-cg-accent"></div>
+            <div class="op-cg-stripe"></div>
+            <div class="op-watermark">MASTER</div>
+            <div class="op-char-card">
+              <span class="op-char-num">OWNER // CHEF</span>
+              <span class="op-char-name">マスター</span>
+              <span class="op-char-meta">あかいろピザ店主</span>
+            </div>
+          </div>
+
+          <!-- Scene 8: Bメロ3b（サビ前ビルドアップ・キネティックタイポ＆スピードトンネル） -->
+          <div class="op-scene op-tunnel-scene" data-scene="8">
+            <img class="op-tunnel-tex" src="assets/op-oven-pizza.jpg?v=20261213v2" alt="" />
+            <div class="op-tunnel-rays"></div>
+            <div class="op-tunnel-rings">
+              <span class="op-pulse-ring r1"></span>
+              <span class="op-pulse-ring r2"></span>
+              <span class="op-pulse-ring r3"></span>
+            </div>
+            <div class="op-kinetic-stack">
+              <span class="op-kt-line op-kt-1">HEAT UP // 450°C</span>
+              <span class="op-kt-line op-kt-2">HEARTBEAT</span>
+              <span class="op-kt-line op-kt-3">AKAIRO PIZZA</span>
+            </div>
+          </div>
+
+          <!-- Scene 9: サビ1（斜めスラント3分割＋独立上部ラベル） -->
+          <div class="op-scene" data-scene="9">
+            <div class="op-trio-grid">
+              <div class="op-trio-col col-1" style="--t-tint:#7d9b54;">
+                <img src="assets/op-scene-shiori.jpg?v=20261213v2" alt="朝倉栞" />
+                <div class="op-trio-tint"></div>
+              </div>
+              <div class="op-trio-col col-2" style="--t-tint:#f0a830;">
+                <img src="assets/op-scene-hina.jpg?v=20261213v2" alt="小日向陽菜" />
+                <div class="op-trio-tint"></div>
+              </div>
+              <div class="op-trio-col col-3" style="--t-tint:#6b88be;">
+                <img src="assets/op-scene-tsumugi.jpg?v=20261213v2" alt="白瀬紬" />
+                <div class="op-trio-tint"></div>
+              </div>
+            </div>
+            <div class="op-trio-labels">
+              <span class="op-trio-tag">SHIORI</span>
+              <span class="op-trio-tag">HINA</span>
+              <span class="op-trio-tag">TSUMUGI</span>
+            </div>
+            <div class="op-flare"></div>
+          </div>
+
+          <!-- Scene 10: サビ2（ポップアート・グラフィックポスター＋主人公エコーシルエット） -->
+          <div class="op-scene op-poster-scene" data-scene="10">
+            <div class="op-poster-dots"></div>
+            <div class="op-poster-marquee"><div class="op-ticker-track"><span>AKAIRO PIZZA ★ OUR STORY BEGINS HERE ★ AKAIRO PIZZA ★ OUR STORY BEGINS HERE ★</span><span>AKAIRO PIZZA ★ OUR STORY BEGINS HERE ★ AKAIRO PIZZA ★ OUR STORY BEGINS HERE ★</span></div></div>
+            <div class="op-poster-marquee m2"><div class="op-ticker-track rev"><span>STONE OVEN ROMANCE ★ 3 REGULARS ★ STONE OVEN ROMANCE ★ 3 REGULARS ★</span><span>STONE OVEN ROMANCE ★ 3 REGULARS ★ STONE OVEN ROMANCE ★ 3 REGULARS ★</span></div></div>
+            <svg class="op-poster-ring" viewBox="0 0 260 260" aria-hidden="true">
+              <circle cx="130" cy="130" r="112" fill="none" stroke="rgba(255,235,200,.45)" stroke-width="2" stroke-dasharray="18 10" />
+              <circle cx="130" cy="130" r="94" fill="none" stroke="rgba(26,12,8,.28)" stroke-width="1.5" stroke-dasharray="6 6" />
+            </svg>
+            <div class="op-story-banner"><span class="op-story-en">OUR STORY BEGINS HERE</span></div>
+            <img class="op-story-hero-echo" src="assets/hero-body.png?v=20261111e" alt="" />
+            <img class="op-story-hero" src="assets/hero-body.png?v=20261111e" alt="主人公" />
+          </div>
+
+          <!-- Scenes 11–13: サビ3（名前を呼んで・斜めグラフィックカットイン帯＋スピードライン） -->
+          <div class="op-scene op-beat-cut" data-scene="11" style="--b-bg:linear-gradient(135deg,#2e3b1f,#171e10);--b-stripe:rgba(245,224,178,.55);">
+            <div class="op-beat-pattern"></div>
+            <div class="op-beat-giant">朝倉 栞</div>
+            <div class="op-beat-giant-bottom">SHIORI</div>
+            <div class="op-cutin-slice">
+              <img class="op-beat-cg" src="assets/op-scene-shiori.jpg?v=20261213v2" alt="朝倉栞" />
+            </div>
+            <span class="op-beat-label">01 // SHIORI</span>
+          </div>
+          <div class="op-scene op-beat-cut tilt-r" data-scene="12" style="--b-bg:linear-gradient(135deg,#c97c10,#6e3608);--b-stripe:rgba(255,244,210,.55);">
+            <div class="op-beat-pattern"></div>
+            <div class="op-beat-giant">小日向 陽菜</div>
+            <div class="op-beat-giant-bottom">HINA</div>
+            <div class="op-cutin-slice">
+              <img class="op-beat-cg" src="assets/op-scene-hina.jpg?v=20261213v2" alt="小日向陽菜" />
+            </div>
+            <span class="op-beat-label">02 // HINA</span>
+          </div>
+          <div class="op-scene op-beat-cut" data-scene="13" style="--b-bg:linear-gradient(135deg,#253657,#111a2e);--b-stripe:rgba(218,232,255,.5);">
+            <div class="op-beat-pattern"></div>
+            <div class="op-beat-giant">白瀬 紬</div>
+            <div class="op-beat-giant-bottom">TSUMUGI</div>
+            <div class="op-cutin-slice">
+              <img class="op-beat-cg" src="assets/op-scene-tsumugi.jpg?v=20261213v2" alt="白瀬紬" />
+            </div>
+            <span class="op-beat-label">03 // TSUMUGI</span>
+          </div>
+
+          <!-- Scene 14: サビ4クライマックス（もう一歩近くへ・夕焼け3人集合CG＋アナモルフィックフレア） -->
+          <div class="op-scene" data-scene="14">
+            <img class="op-bg op-cam-climax" src="assets/op-group-climax.jpg?v=20261213v2" alt="夕焼けの赤いコンテナ前で微笑む3人の常連さん" />
+            <div class="op-anamorphic"></div>
+            <div class="op-flare"></div>
+          </div>
+
+          <!-- Scene 15: アウトロ（夜景＋回転SVGクレスト＋ロゴシマー＋自然な2行組） -->
+          <div class="op-scene" data-scene="15">
+            <img class="op-bg op-cam-outro" src="assets/scene-night.jpg?v=20261111e" alt="" />
+            <div class="op-logo-stage">
+              <svg class="op-crest-svg" viewBox="0 0 260 260" aria-hidden="true">
+                <circle cx="130" cy="130" r="118" fill="none" stroke="#ffd28e" stroke-width="1" stroke-dasharray="4 6" />
+                <polygon points="130,16 244,130 130,244 16,130" fill="none" stroke="#ffd28e" stroke-width="1" opacity=".55" />
+                <circle cx="130" cy="130" r="88" fill="none" stroke="#ff9f68" stroke-width="1" stroke-dasharray="14 8" />
+              </svg>
+              <div class="op-logo-img-wrap">
+                <img class="op-logo-img" src="assets/op-logo.png?v=20261213v2" alt="ピザ屋バイトと3人の常連さん" />
+                <div class="op-logo-sheen"></div>
+              </div>
+              <div class="op-logo-divider"></div>
+              <p class="op-logo-sub">赤いコンテナのお店で始まる、<br />短編ラブストーリー</p>
+              <p class="op-logo-song">OPENING THEME<br />「あかいろのときめき」</p>
             </div>
           </div>
         </div>
+
+        <canvas id="opFxCanvas" aria-hidden="true"></canvas>
         <div class="op-shade"></div>
+        <div class="op-flash" id="opFlash"></div>
+        <div class="op-bar-top"></div>
+        <div class="op-bar-bottom"></div>
+        <div class="op-fadeout-curtain" id="opFadeout"></div>
+
         <div class="op-top">
           <div class="op-progress"><span id="opProgressBar"></span></div>
           <div class="op-btns">
@@ -687,7 +2036,6 @@
             <button class="top-btn op-skip" id="opSkipBtn" type="button">スキップ ≫</button>
           </div>
         </div>
-        <p class="op-caption" id="opCaption" hidden></p>
         <div class="op-lyric-wrap">
           <p class="op-lyric" id="opLyric"></p>
           <p class="op-note" id="opNote" hidden>歌入り音源は準備中です ― いまはインスト版テーマでお届けします</p>
@@ -1577,7 +2925,7 @@
           "tsumugi-body.png","tsumugi-normal-s2.png","tsumugi-confused-s2.png","tsumugi-shy-s2.png","tsumugi-smile-s2.png",
           "master-body.png","master-normal-s2.png","master-genki-s2.png","master-craft-s2.png","master-warm-s2.png",
           "top-shop.jpg","scene-interior.jpg","scene-night.jpg","scene-evening.jpg",
-          "endcard-shiori.jpg","endcard-hina.jpg","endcard-tsumugi.jpg","endcard-shiori-normal.jpg","endcard-hina-normal.jpg","endcard-tsumugi-normal.jpg","endcard-normal.jpg","endcard-training.jpg","endcard-hidden.jpg","arigato-card.jpg"];
+          "endcard-shiori.jpg","endcard-hina.jpg","endcard-tsumugi.jpg","endcard-shiori-normal.jpg","endcard-hina-normal.jpg","endcard-tsumugi-normal.jpg","endcard-normal.jpg","endcard-training.jpg","endcard-hidden.jpg","arigato-card.jpg","op-oven-pizza.jpg","op-group-climax.jpg","op-logo.png","op-scene-hero.jpg","op-scene-shiori.jpg","op-scene-hina.jpg","op-scene-tsumugi.jpg","scene-interior.jpg","master-body.png","hero-normal-s2.png","hero-panic-s2.png","hero-shy-s2.png","hero-serious-s2.png","shiori-normal-s2.png","shiori-tease-s2.png","shiori-honne-s2.png","shiori-shy-s2.png","hina-normal-s2.png","hina-excited-s2.png","hina-serious-s2.png","hina-shy-s2.png","tsumugi-normal-s2.png","tsumugi-confused-s2.png","tsumugi-shy-s2.png","tsumugi-smile-s2.png","master-normal-s2.png","master-genki-s2.png","master-warm-s2.png","master-craft-s2.png"];
         for(var i = 0; i < files.length; i++){
           var im = new Image();
           im.src = "assets/" + files[i] + "?v=20261111e";
@@ -2137,50 +3485,252 @@
       document.addEventListener("keydown", function(e){
         if(e.key === "Escape" && $("sheetModal").classList.contains("show")){ closeSheet(); }
       });
-      /* ================= オープニング（歌入りOP） ================= */
-      /* 歌の音源は assets/op-song.mp3（ユーザーが用意した実音源・68.6秒）。
-         曲名は歌詞案の題名「あかいろのときめき」で統一し、OP内に
-         曲名カード（曲名だけを見せる場面）は置かない（最終ロゴの
-         クレジット表記のみ）。
-         歌詞テロップの区間は、op-song.mp3を単語単位で測った実測値
-         （動画内蔵字幕は実歌唱より遅れていたため使わない）：
-           イントロ 0.0〜8.7（歌詞なし）
-           1行目 8.7〜13.6／2行目 14.0〜18.1／3行目 18.1〜22.0
-           4行目 22.3〜26.0／5行目 26.0〜33.1／6行目 33.1〜37.8
-           7行目 38.0〜41.2／8行目前半 41.2〜45.8／8行目後半 45.9〜53.5
-           アウトロ 53.5〜68.6（歌詞なし）
-         行と行の間の無歌区間（13.6〜14.0、22.0〜22.3、37.8〜38.0、
-         45.8〜45.9）は歌詞を出さず、スライドは直前のまま据え置く。
-         8行目は同じ夜景スライドのままテロップだけを切り替える。
-         切り替えはタイマー（setTimeout）ではなく、音源の再生位置
-         （opAudio.currentTime）を毎フレーム読んで同期させる。これにより
-         端末ごとのタイマー誤差や読み込み待ちでテロップがズレない。
-         音源が使えない場合（読込失敗時・音OFF時）だけ、開始時刻からの
-         経過時間で同じ区間表を進める代替動作にする。
-         アウトロでタイトルロゴを表示し、音源の終了とほぼ同時に終わる。
-         スキップ可。
-         mode="game"：終了/スキップで本編開始。mode="replay"：終了でタイトルへ戻る */
+      /* ================= オープニング（スタイリッシュOP v2・描き下ろしCG版） ================= */
+      /* 歌の音源は assets/op-song.mp3（68.6秒）。実測タイミング表に完全同期しつつ、
+         公式キャラクターシートから描き下ろした全キャラOP専用CG＋赤いピザ窯CG＋
+         夕焼け3人集合キービジュアル＋透過ロゴPNGで16シーンを演出する。 */
       var OP_SEGMENTS = [
-        { start:0.0,  slide:0, lyric:"", caption:"" },
-        { start:8.7,  slide:1, lyric:"赤いコンテナ　窯の火がゆれる", caption:"" },
-        { start:13.6, slide:1, lyric:"", caption:"" },
-        { start:14.0, slide:2, lyric:"初めてのエプロン　少し曲がってる", caption:"朝倉 栞（先輩）" },
-        { start:18.1, slide:3, lyric:"先輩の笑顔　同級生の声", caption:"小日向 陽菜（同級生）" },
-        { start:22.0, slide:3, lyric:"", caption:"小日向 陽菜（同級生）" },
-        { start:22.3, slide:4, lyric:"後輩のメモ帳　広がる世界", caption:"白瀬 紬（後輩）" },
-        { start:26.0, slide:5, lyric:"焼きたての香りと　胸の高鳴りは", caption:"マスター（店主）" },
-        { start:33.1, slide:6, lyric:"きっと同じくらい熱いんだ", caption:"{name}（主人公）" },
-        { start:37.8, slide:6, lyric:"", caption:"{name}（主人公）" },
-        { start:38.0, slide:7, lyric:"あかいろピザで始まる物語", caption:"" },
-        { start:41.2, slide:8, lyric:"名前を呼んで", caption:"" },
-        { start:45.8, slide:8, lyric:"", caption:"" },
-        { start:45.9, slide:8, lyric:"もう一歩近くへ", caption:"" },
-        { start:53.5, slide:9, lyric:"", caption:"" }
+        { start:0.0,  scene:0,  lyric:"",                            fx:"sunlight",   flash:false, chorus:false, climax:false },
+        { start:4.3,  scene:1,  lyric:"",                            fx:"sparks",     flash:true,  chorus:false, climax:false },
+        { start:8.7,  scene:2,  lyric:"赤いコンテナ\n窯の火がゆれる",   fx:"sparks",     flash:true,  chorus:false, climax:false },
+        { start:13.6, scene:2,  lyric:"",                            fx:"sparks",     flash:false, chorus:false, climax:false },
+        { start:14.0, scene:3,  lyric:"初めてのエプロン\n少し曲がってる", fx:"sunlight",   flash:true,  chorus:false, climax:false },
+        { start:18.1, scene:4,  lyric:"先輩の笑顔\n同級生の声",         fx:"sunlight",   flash:true,  chorus:false, climax:false },
+        { start:20.1, scene:5,  lyric:"先輩の笑顔\n同級生の声",         fx:"poster",     flash:true,  chorus:false, climax:false },
+        { start:22.0, scene:5,  lyric:"",                            fx:"poster",     flash:false, chorus:false, climax:false },
+        { start:22.3, scene:6,  lyric:"後輩のメモ帳\n広がる世界",       fx:"sunlight",   flash:true,  chorus:false, climax:false },
+        { start:26.0, scene:7,  lyric:"焼きたての香りと\n胸の高鳴りは", fx:"sparks",     flash:true,  chorus:false, climax:false },
+        { start:29.5, scene:8,  lyric:"焼きたての香りと\n胸の高鳴りは", fx:"tunnel",     flash:true,  chorus:false, climax:false },
+        { start:33.1, scene:9,  lyric:"きっと同じくらい熱いんだ",       fx:"climax",     flash:true,  chorus:true,  climax:true  },
+        { start:37.8, scene:9,  lyric:"",                            fx:"climax",     flash:false, chorus:true,  climax:true  },
+        { start:38.0, scene:10, lyric:"あかいろピザで始まる物語",       fx:"poster",     flash:true,  chorus:true,  climax:true  },
+        { start:41.2, scene:11, lyric:"名前を呼んで",                  fx:"speedlines", flash:true,  chorus:true,  climax:true  },
+        { start:42.7, scene:12, lyric:"名前を呼んで",                  fx:"speedlines", flash:true,  chorus:true,  climax:true  },
+        { start:44.2, scene:13, lyric:"名前を呼んで",                  fx:"speedlines", flash:true,  chorus:true,  climax:true  },
+        { start:45.8, scene:13, lyric:"",                            fx:"speedlines", flash:false, chorus:true,  climax:true  },
+        { start:45.9, scene:14, lyric:"もう一歩近くへ",                fx:"climax",     flash:true,  chorus:true,  climax:true  },
+        { start:53.5, scene:15, lyric:"",                            fx:"outro",      flash:true,  chorus:false, climax:false }
       ];
       var OP_TOTAL_SEC = 68.6;
       var opActive = false, opMode = "game", opTimer = null, opWatchdog = null;
       var opUsingFile = false, opFallback = false, opFileState = "unknown";
-      var opRafId = null, opWallStart = 0, opCurrentSeg = -1, opLastCaption = "";
+      var opRafId = null, opWallStart = 0, opCurrentSeg = -1, opLastScene = -1, opLastLyric = "";
+      var opFxMode = "sunlight", opParticles = [], opCanvasReady = false, opReducedMotion = false;
+      try{ opReducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches; }catch(e){}
+
+      /* Veo3動画（配置されていれば自動再生・未配置時は静止画CGのまま綺麗にフォールバック） */
+      var OP_VIDEO_SLOTS = [
+        { id:"opVidOven1",      scene:1,  offset:0.0 },
+        { id:"opVidHero",       scene:3,  offset:0.0 },
+        { id:"opVidShiori",     scene:4,  offset:0.0 },
+        { id:"opVidHina",       scene:5,  offset:0.0 },
+        { id:"opVidTsumugi",    scene:6,  offset:0.0 },
+        { id:"opVidOven2",      scene:8,  offset:3.2 },
+        { id:"opVidBeatShiori", scene:11, offset:2.0 },
+        { id:"opVidBeatHina",   scene:12, offset:2.0 },
+        { id:"opVidBeatTsumugi",scene:13, offset:2.0 },
+        { id:"opVidClimax",     scene:14, offset:0.0 }
+      ];
+      function initOpVideos(){
+        for(var i = 0; i < OP_VIDEO_SLOTS.length; i++){
+          (function(v){
+            if(!v || v.dataset.wired) return;
+            v.dataset.wired = "1";
+            v.addEventListener("canplay", function(){ v.classList.add("ready"); });
+            v.addEventListener("error", function(){ v.classList.remove("ready"); });
+          })($(OP_VIDEO_SLOTS[i].id));
+        }
+      }
+      function controlOpVideos(sceneIdx){
+        if(opReducedMotion) return;
+        for(var i = 0; i < OP_VIDEO_SLOTS.length; i++){
+          var slot = OP_VIDEO_SLOTS[i];
+          var v = $(slot.id);
+          if(!v) continue;
+          if(sceneIdx === slot.scene){
+            try{
+              if(v.readyState >= 2){ v.currentTime = slot.offset; }
+              var pr = v.play();
+              if(pr && typeof pr.catch === "function"){ pr.catch(function(){}); }
+            }catch(e){}
+          } else {
+            try{ v.pause(); }catch(e){}
+          }
+        }
+      }
+
+      function resizeOpCanvas(){
+        var cv = $("opFxCanvas");
+        if(!cv) return;
+        var rect = $("opScreen").getBoundingClientRect();
+        var dpr = Math.min(window.devicePixelRatio || 1, 2);
+        cv.width = Math.max(1, Math.floor(rect.width * dpr));
+        cv.height = Math.max(1, Math.floor(rect.height * dpr));
+        opCanvasReady = true;
+      }
+      var opSpeedLines = [];
+      function seedOpParticles(){
+        opParticles = [];
+        for(var i = 0; i < 36; i++){
+          opParticles.push({
+            x: Math.random(),
+            y: Math.random(),
+            r: 1.5 + Math.random() * 5.0,
+            vx: (Math.random() - 0.5) * 0.0006,
+            vy: -(0.0006 + Math.random() * 0.0019),
+            phase: Math.random() * Math.PI * 2,
+            alpha: 0.25 + Math.random() * 0.65,
+            rot: Math.random() * Math.PI
+          });
+        }
+        opSpeedLines = [];
+        for(var j = 0; j < 22; j++){
+          opSpeedLines.push({
+            x: Math.random(),
+            y: Math.random(),
+            len: 0.14 + Math.random() * 0.28,
+            spd: 0.025 + Math.random() * 0.035,
+            w: 1 + Math.random() * 2.2,
+            a: 0.18 + Math.random() * 0.42
+          });
+        }
+      }
+      function drawOpHex(ctx, cx, cy, r){
+        ctx.beginPath();
+        for(var k = 0; k < 6; k++){
+          var ang = Math.PI / 3 * k - Math.PI / 6;
+          var x = cx + Math.cos(ang) * r, y = cy + Math.sin(ang) * r;
+          if(k === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.closePath(); ctx.fill();
+      }
+      function drawOpStar(ctx, cx, cy, r){
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - r * 2.4);
+        ctx.quadraticCurveTo(cx, cy, cx + r * 2.4, cy);
+        ctx.quadraticCurveTo(cx, cy, cx, cy + r * 2.4);
+        ctx.quadraticCurveTo(cx, cy, cx - r * 2.4, cy);
+        ctx.quadraticCurveTo(cx, cy, cx, cy - r * 2.4);
+        ctx.fill();
+      }
+      function drawOpParticles(now){
+        if(opReducedMotion) return;
+        var cv = $("opFxCanvas");
+        if(!cv) return;
+        if(!opCanvasReady) resizeOpCanvas();
+        var ctx = cv.getContext("2d");
+        if(!ctx) return;
+        var w = cv.width, h = cv.height;
+        ctx.clearRect(0, 0, w, h);
+        var t = now * 0.001;
+
+        if(opFxMode === "speedlines"){
+          ctx.save();
+          ctx.strokeStyle = "rgba(255,246,220,0.48)";
+          ctx.lineCap = "round";
+          for(var s = 0; s < opSpeedLines.length; s++){
+            var sl = opSpeedLines[s];
+            sl.x += sl.spd;
+            sl.y -= sl.spd * 0.28;
+            if(sl.x > 1.3){ sl.x = -0.3; sl.y = Math.random() * 1.1; }
+            var sx = sl.x * w, sy = sl.y * h;
+            var dx = sl.len * w, dy = -dx * 0.22;
+            ctx.globalAlpha = sl.a;
+            ctx.lineWidth = sl.w * (w / 420);
+            ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx + dx, sy + dy); ctx.stroke();
+          }
+          ctx.restore();
+          return;
+        }
+        if(opFxMode === "tunnel"){
+          ctx.save();
+          var cx = w * 0.5, cy = h * 0.48;
+          for(var i = 0; i < opParticles.length; i++){
+            var p = opParticles[i];
+            p.r += 0.35;
+            if(p.r > 24){ p.r = 1.5; p.phase = Math.random() * Math.PI * 2; }
+            var dist = (p.r / 24) * Math.max(w, h) * 0.72;
+            var dist2 = dist + 28 * (w / 420);
+            var ang = p.phase;
+            ctx.strokeStyle = "rgba(255,222,148," + ((p.r / 24) * 0.72).toFixed(3) + ")";
+            ctx.lineWidth = (1 + (p.r / 24) * 2.2) * (w / 420);
+            ctx.beginPath();
+            ctx.moveTo(cx + Math.cos(ang) * dist, cy + Math.sin(ang) * dist);
+            ctx.lineTo(cx + Math.cos(ang) * dist2, cy + Math.sin(ang) * dist2);
+            ctx.stroke();
+          }
+          ctx.restore();
+          return;
+        }
+
+        for(var i = 0; i < opParticles.length; i++){
+          var p = opParticles[i];
+          var speedMul = (opFxMode === "sparks" ? 1.6 : (opFxMode === "climax" ? 1.15 : (opFxMode === "poster" ? 1.25 : 0.7)));
+          p.y += p.vy * speedMul;
+          p.x += p.vx + Math.sin(t * 1.4 + p.phase) * 0.0003;
+          p.rot += 0.018;
+          if(p.y < -0.05){ p.y = 1.05; p.x = Math.random(); }
+          if(p.x < -0.05) p.x = 1.05;
+          if(p.x > 1.05) p.x = -0.05;
+
+          var px = p.x * w, py = p.y * h;
+          var twinkle = 0.55 + 0.45 * Math.sin(t * 2.8 + p.phase);
+          var a = p.alpha * twinkle;
+          var rad = p.r * (w / 420);
+
+          if(opFxMode === "sparks"){
+            rad *= 0.85;
+            var g1 = ctx.createRadialGradient(px, py, 0, px, py, rad * 3.3);
+            g1.addColorStop(0, "rgba(255,244,205," + (a * 0.95).toFixed(3) + ")");
+            g1.addColorStop(0.4, "rgba(255,146,56," + (a * 0.62).toFixed(3) + ")");
+            g1.addColorStop(1, "rgba(216,64,42,0)");
+            ctx.fillStyle = g1;
+            ctx.beginPath(); ctx.arc(px, py, rad * 3.3, 0, Math.PI * 2); ctx.fill();
+          } else if(opFxMode === "poster"){
+            ctx.save();
+            ctx.translate(px, py);
+            ctx.rotate(p.rot);
+            ctx.fillStyle = (i % 2 === 0) ? ("rgba(255,214,132," + (a * 0.62).toFixed(3) + ")") : ("rgba(255,255,255," + (a * 0.52).toFixed(3) + ")");
+            ctx.fillRect(-rad * 0.9, -rad * 0.9, rad * 1.8, rad * 1.8);
+            ctx.restore();
+          } else if(opFxMode === "climax"){
+            ctx.fillStyle = "rgba(255,224,158," + (a * 0.32).toFixed(3) + ")";
+            drawOpHex(ctx, px, py, rad * 2.2);
+            var g2 = ctx.createRadialGradient(px, py, 0, px, py, rad * 2.4);
+            g2.addColorStop(0, "rgba(255,252,235," + (a * 0.82).toFixed(3) + ")");
+            g2.addColorStop(1, "rgba(255,168,100,0)");
+            ctx.fillStyle = g2;
+            ctx.beginPath(); ctx.arc(px, py, rad * 2.4, 0, Math.PI * 2); ctx.fill();
+          } else if(opFxMode === "outro"){
+            var sr = Math.max(1.4, rad * 0.36);
+            var gs = ctx.createRadialGradient(px, py, 0, px, py, sr * 4.5);
+            gs.addColorStop(0, "rgba(255,244,214," + (a * 0.78).toFixed(3) + ")");
+            gs.addColorStop(1, "rgba(255,204,132,0)");
+            ctx.fillStyle = gs;
+            ctx.beginPath(); ctx.arc(px, py, sr * 4.5, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "rgba(255,250,235," + (a * 0.9).toFixed(3) + ")";
+            drawOpStar(ctx, px, py, sr);
+          } else {
+            rad *= 1.5;
+            var g4 = ctx.createRadialGradient(px, py, 0, px, py, rad * 2.4);
+            g4.addColorStop(0, "rgba(255,246,220," + (a * 0.48).toFixed(3) + ")");
+            g4.addColorStop(1, "rgba(255,215,155,0)");
+            ctx.fillStyle = g4;
+            ctx.beginPath(); ctx.arc(px, py, rad * 2.4, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+      }
+      window.addEventListener("resize", function(){ if(opActive) resizeOpCanvas(); });
+
+      function triggerOpFlash(){
+        if(opReducedMotion) return;
+        var fl = $("opFlash");
+        if(!fl) return;
+        fl.classList.remove("hit");
+        void fl.offsetWidth;
+        fl.classList.add("hit");
+      }
+
       function syncSoundBtns(){
         var t = AudioSys.on ? "♪ 音 ON" : "♪ 音 OFF";
         $("soundBtn").textContent = t;
@@ -2197,8 +3747,6 @@
         }
         if(opActive){
           if(opUsingFile){
-            /* 音OFFの間もテロップは経過時間で進んでいるので、再開時は
-               音源の再生位置を現在の表示位置まで進めて同期を保つ */
             try{
               var wallSec = (performance.now() - opWallStart) / 1000;
               var au = $("opAudio");
@@ -2261,8 +3809,6 @@
       $("opAudio").addEventListener("ended", function(){
         if(opActive && opUsingFile) endOpening();
       });
-      /* 現在の再生位置（秒）。音源再生中は opAudio.currentTime を正とし、
-         音源が使えない場合のみ開始時刻からの経過時間で代替する */
       function opElapsedSec(){
         var a = $("opAudio");
         if(opUsingFile && AudioSys.on && a){
@@ -2274,47 +3820,31 @@
         var data = OP_SEGMENTS[i];
         if(!data) return;
         opCurrentSeg = i;
-        var slides = document.querySelectorAll(".op-slide");
-        for(var j = 0; j < slides.length; j++){ slides[j].classList.toggle("active", j === data.slide); }
-        var lyricEl = $("opLyric");
-        lyricEl.classList.remove("swap");
-        void lyricEl.offsetWidth;
-        /* 歌の無い区間（イントロ・アウトロ・行間）は歌詞枠ごと隠す */
-        lyricEl.hidden = !data.lyric;
-        lyricEl.textContent = data.lyric;
-        if(data.lyric) lyricEl.classList.add("swap");
-        /* キャラ名は立ち絵のそばの名札に、名前／役割の2段で出す。
-           前の区間と同じ名前のとき（行間の無歌区間など）は出し直さず、
-           新しい名前になったときだけ、ふわっと浮き出る動きを付ける */
-        var cap = $("opCaption");
-        var heroName = $("nameInput").value.trim() || "ハルト";
-        var capText = data.caption ? data.caption.replace("{name}", heroName) : "";
-        if(capText){
-          if(capText !== opLastCaption){
-            var m = capText.match(/^(.*)（(.+)）$/);
-            cap.textContent = "";
-            var nameSpan = document.createElement("span");
-            nameSpan.className = "op-cap-name";
-            nameSpan.textContent = m ? m[1] : capText;
-            cap.appendChild(nameSpan);
-            if(m){
-              var roleSpan = document.createElement("span");
-              roleSpan.className = "op-cap-role";
-              roleSpan.textContent = m[2];
-              cap.appendChild(roleSpan);
-            }
-            cap.classList.remove("float-in");
-            void cap.offsetWidth;
-            cap.hidden = false;
-            cap.classList.add("float-in");
-          } else {
-            cap.hidden = false;
+        opFxMode = data.fx || "sunlight";
+        $("opScreen").classList.toggle("is-climax", !!data.climax);
+
+        if(data.scene !== opLastScene){
+          var scenes = document.querySelectorAll("#opScreen .op-scene");
+          for(var j = 0; j < scenes.length; j++){
+            var isTarget = (j === data.scene);
+            var isPrev = (j === opLastScene);
+            scenes[j].classList.toggle("prev", isPrev && !isTarget);
+            scenes[j].classList.toggle("active", isTarget);
           }
-          opLastCaption = capText;
-        } else {
-          cap.hidden = true;
-          cap.classList.remove("float-in");
-          opLastCaption = "";
+          if(data.flash) triggerOpFlash();
+          controlOpVideos(data.scene);
+          opLastScene = data.scene;
+        }
+
+        var lyricEl = $("opLyric");
+        if(data.lyric !== opLastLyric){
+          lyricEl.classList.remove("swap");
+          lyricEl.classList.toggle("chorus", !!data.chorus);
+          void lyricEl.offsetWidth;
+          lyricEl.hidden = !data.lyric;
+          lyricEl.textContent = data.lyric;
+          if(data.lyric) lyricEl.classList.add("swap");
+          opLastLyric = data.lyric;
         }
       }
       function opSegmentAt(sec){
@@ -2324,8 +3854,7 @@
         }
         return idx;
       }
-      /* 毎フレーム、音源の再生位置から表示区間と進行バーを更新する */
-      function opTick(){
+      function opTick(now){
         if(!opActive) return;
         var sec = opElapsedSec();
         if(sec >= OP_TOTAL_SEC){ endOpening(); return; }
@@ -2333,17 +3862,34 @@
         bar.style.width = Math.max(0, Math.min(100, sec / OP_TOTAL_SEC * 100)) + "%";
         var idx = opSegmentAt(sec);
         if(idx !== opCurrentSeg) applyOpSegment(idx);
+        var tempEl = $("opOvenTemp");
+        if(tempEl && sec >= 4.3 && sec <= 8.7){
+          var tr = Math.min(1, (sec - 4.3) / 2.2);
+          tempEl.textContent = Math.round(240 + 210 * (1 - Math.pow(1 - tr, 3))) + "°C";
+        }
+        var fadeEl = $("opFadeout");
+        if(fadeEl){ fadeEl.classList.toggle("show", sec >= 65.6); }
+        drawOpParticles(now || performance.now());
         opRafId = requestAnimationFrame(opTick);
       }
       function startOpening(mode){
         if(opActive) return;
         opMode = mode; opActive = true; opFallback = false; opUsingFile = false;
-        opCurrentSeg = -1;
+        opCurrentSeg = -1; opLastScene = -1; opLastLyric = "__init__";
         opWallStart = performance.now();
+        var heroNameEl = $("opHeroName");
+        if(heroNameEl){ heroNameEl.textContent = $("nameInput").value.trim() || "ハルト"; }
         $("titleScreen").classList.remove("show");
         $("endScreen").classList.remove("show");
         $("opNote").hidden = true;
+        var fadeEl = $("opFadeout");
+        if(fadeEl) fadeEl.classList.remove("show");
+        $("opScreen").classList.remove("is-climax");
         $("opScreen").classList.add("show");
+        initOpVideos();
+        opCanvasReady = false;
+        resizeOpCanvas();
+        seedOpParticles();
         syncSoundBtns();
         var bar = $("opProgressBar");
         bar.style.transition = "none"; bar.style.width = "0%";
@@ -2360,18 +3906,23 @@
         if(opRafId){ cancelAnimationFrame(opRafId); opRafId = null; }
         if(opTimer){ clearTimeout(opTimer); opTimer = null; }
         if(opWatchdog){ clearTimeout(opWatchdog); opWatchdog = null; }
-        opCurrentSeg = -1;
+        opCurrentSeg = -1; opLastScene = -1; opLastLyric = "";
         var wasFile = opUsingFile, wasFallback = opFallback;
         opUsingFile = false; opFallback = false;
         if(wasFile){ var a = $("opAudio"); try{ a.pause(); a.currentTime = 0; }catch(e){} }
-        var slides = document.querySelectorAll(".op-slide");
-        for(var j = 0; j < slides.length; j++){ slides[j].classList.remove("active"); }
+        controlOpVideos(-1);
+        var scenes = document.querySelectorAll("#opScreen .op-scene");
+        for(var j = 0; j < scenes.length; j++){
+          scenes[j].classList.remove("active");
+          scenes[j].classList.remove("prev");
+        }
+        var fadeEl = $("opFadeout");
+        if(fadeEl) fadeEl.classList.remove("show");
         var bar = $("opProgressBar");
         bar.style.transition = "none"; bar.style.width = "0%";
         $("opScreen").classList.remove("show");
+        $("opScreen").classList.remove("is-climax");
         if(opMode === "game"){
-          /* インスト版が流れていた場合は、startGame内の背景切替が
-             日常曲へフェードで繋ぐ。歌ファイル再生時はここからBGM開始 */
           startGame();
           if(AudioSys.on){ AudioSys.startMusic(); } else { AudioSys.stopMusic(); }
         } else {
@@ -2392,6 +3943,7 @@
       document.addEventListener("keydown", function(e){
         if(e.key === "Escape" && opActive){ endOpening(); }
       });
+
       /* タイトル画面での最初のタップで、タイトル用BGMを開始する */
       $("titleScreen").addEventListener("click", function(e){
         if(e.target.closest("#startBtn") || e.target.closest("#opViewBtn")) return;
