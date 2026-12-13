@@ -190,6 +190,36 @@
         font-size:17px; line-height:1.75; letter-spacing:.02em;
         min-height:60px; white-space:pre-wrap; word-break:break-word;
       }
+      /* ---------- フルボイス UI ---------- */
+      #topBar{ gap:6px; right:8px; }
+      @media (max-width:400px){
+        #topBar .top-btn{ font-size:12.5px; padding:7px 10px; min-height:36px; }
+      }
+      #voiceBtn.off{ opacity:.68; }
+      #voiceReplay{
+        position:absolute; top:-15px; right:14px;
+        display:none; align-items:center; gap:5px;
+        background:rgba(42,24,16,.92); color:#ffe8c2;
+        border:2px solid #ffd9a8; border-radius:999px;
+        padding:4px 12px; font-size:12.5px; font-weight:800;
+        cursor:pointer; z-index:4;
+        box-shadow:0 3px 10px rgba(0,0,0,.35);
+        transition:transform .14s ease, background .2s ease;
+      }
+      #voiceReplay.show{ display:inline-flex; }
+      #voiceReplay:active{ transform:scale(.95); }
+      #voiceReplay.playing{
+        background:var(--accent); color:#fff;
+        box-shadow:0 0 0 3px rgba(255,217,168,.28), 0 3px 12px rgba(0,0,0,.35);
+      }
+      .vr-bars{ display:inline-flex; align-items:flex-end; gap:2px; height:12px; }
+      .vr-bars i{
+        display:block; width:2.5px; height:4px; background:currentColor; border-radius:2px;
+      }
+      #voiceReplay.playing .vr-bars i:nth-child(1){ animation:vrWave .55s ease-in-out infinite alternate; }
+      #voiceReplay.playing .vr-bars i:nth-child(2){ animation:vrWave .42s .12s ease-in-out infinite alternate; }
+      #voiceReplay.playing .vr-bars i:nth-child(3){ animation:vrWave .62s .06s ease-in-out infinite alternate; }
+      @keyframes vrWave{ 0%{ height:3px; } 100%{ height:12px; } }
       #advanceHint{
         position:absolute; right:14px; bottom:8px;
         font-size:13px; color:#ffd9a8;
@@ -1525,11 +1555,13 @@
 
       <div id="topBar">
         <button class="top-btn" id="statusBtn" type="button">💗 ステータス</button>
+        <button class="top-btn" id="voiceBtn" type="button">🗣 声 ON</button>
         <button class="top-btn" id="soundBtn" type="button">♪ 音 ON</button>
       </div>
 
       <div id="dialog">
         <div id="speaker">　</div>
+        <button id="voiceReplay" type="button" aria-label="ボイスをもう一度聴く"><span class="vr-bars" aria-hidden="true"><i></i><i></i><i></i></span><span class="vr-lbl">もう一度</span></button>
         <div id="dialogText"></div>
         <div id="advanceHint">▼</div>
       </div>
@@ -2042,6 +2074,9 @@
         </div>
       </section>
       <audio id="opAudio" src="assets/op-song.mp3" preload="none"></audio>
+      <audio id="voiceAudio" preload="auto" playsinline></audio>
+      <audio id="bgmAudioA" loop preload="none" playsinline></audio>
+      <audio id="bgmAudioB" loop preload="none" playsinline></audio>
 
       <!-- エンディング画面 -->
       <section class="screen" id="endScreen">
@@ -2333,10 +2368,23 @@
           '</svg>';
         }
       };
-      /* ================= 音（WebAudio合成） ================= */
-      /* BGMは全曲オリジナルの合成ループ。場面ごとに4トラックを切り替える。
-         title=タイトル画面／daily=昼の日常場面（従来のループ）／
-         evening=夕方・閉店後／ending=エンディング画面 */
+      /* ================= 音（全9曲オリジナルMP3 BGM ＋ WebAudio効果音・フォールバック） ================= */
+      /* 本番BGMは assets/bgm/*.mp3 の全9曲（クロスフェード・ボイス自動ダッキング対応）。
+         MP3が読み込めない環境やOPフォールバック時は、従来のWebAudio合成ループへ自動切替する。 */
+      var BGM_VER = "20261214v8";
+      var BGM_FILES = {
+        title:     { file:"bgm_daily",     vol:0.34, synth:"title"   },
+        daily:     { file:"bgm_daily",     vol:0.42, synth:"daily"   },
+        shiori:    { file:"bgm_shiori",    vol:0.42, synth:"evening" },
+        hina:      { file:"bgm_hina",      vol:0.42, synth:"daily"   },
+        tsumugi:   { file:"bgm_tsumugi",   vol:0.42, synth:"evening" },
+        finale:    { file:"bgm_finale",    vol:0.44, synth:"daily"   },
+        ed_normal: { file:"bgm_ed_normal", vol:0.44, synth:"ending"  },
+        ed_max:    { file:"bgm_ed_max",    vol:0.46, synth:"ending"  },
+        bad:       { file:"bgm_bad",       vol:0.42, synth:"ending"  },
+        shuraba:   { file:"bgm_shuraba",   vol:0.44, synth:"ending"  },
+        op:        { file:null,            vol:0.40, synth:"op"      }
+      };
       var BGM_TRACKS = {
         title:{
           chords:[
@@ -2384,36 +2432,273 @@
         }
       };
       var AudioSys = {
-        ctx:null, master:null, musicGain:null, on:true, timer:null, step:0,
+        ctx:null, master:null, musicGain:null, bgmBus:null,
+        on:true, timer:null, step:0,
         currentTrack:"title", fadeTimer:null, MUSIC_VOL:0.16,
-        init:function(){
-          if(this.ctx) return;
+        playing:false, mode:"none", activeFile:null, activeDeck:0,
+        _decks:null, _useBus:false, _ducked:false, _failedFiles:{}, _switchSeq:0,
+        _SILENT_WAV:"data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA",
+        _ensureDecks:function(){
+          if(this._decks) return this._decks;
+          var elA = document.getElementById("bgmAudioA");
+          var elB = document.getElementById("bgmAudioB");
+          if(!elA || !elB) return null;
+          this._decks = [
+            { el:elA, srcNode:null, gainNode:null, targetVol:0, curVol:0, raf:null, unlocked:false, token:0, stopTimer:null, file:null },
+            { el:elB, srcNode:null, gainNode:null, targetVol:0, curVol:0, raf:null, unlocked:false, token:0, stopTimer:null, file:null }
+          ];
+          var self = this;
+          for(var i = 0; i < 2; i++){
+            (function(d){
+              d.el.addEventListener("error", function(){
+                if(!d.file) return;
+                var failed = d.file;
+                self._failedFiles[failed] = true;
+                var spec = BGM_FILES[self.currentTrack];
+                if(self.playing && self.on && spec && spec.file === failed){
+                  self._pauseAllDecks();
+                  self.activeFile = null;
+                  self.mode = "synth";
+                  self._startSynthImmediate();
+                }
+              });
+            })(this._decks[i]);
+          }
+          return this._decks;
+        },
+        _wireMediaBus:function(){
+          if(this._useBus || !this.ctx || !this.master) return;
+          var proto = (typeof location !== "undefined" && location && location.protocol) ? location.protocol : "";
+          if(proto !== "http:" && proto !== "https:") return;
+          var decks = this._ensureDecks();
+          if(!decks) return;
           try{
-            var AC = window.AudioContext || window.webkitAudioContext;
-            if(!AC) return;
-            this.ctx = new AC();
-            this.master = this.ctx.createGain(); this.master.gain.value = 0.9;
-            this.master.connect(this.ctx.destination);
-            this.musicGain = this.ctx.createGain(); this.musicGain.gain.value = this.MUSIC_VOL;
-            this.musicGain.connect(this.master);
-          }catch(e){ this.ctx = null; }
+            this.bgmBus = this.ctx.createGain();
+            this.bgmBus.gain.value = this._ducked ? 0.30 : 1.0;
+            this.bgmBus.connect(this.master);
+            for(var i = 0; i < 2; i++){
+              var d = decks[i];
+              d.srcNode = this.ctx.createMediaElementSource(d.el);
+              d.gainNode = this.ctx.createGain();
+              d.gainNode.gain.value = 0.0001;
+              d.srcNode.connect(d.gainNode);
+              d.gainNode.connect(this.bgmBus);
+            }
+            this._useBus = true;
+          }catch(e){
+            this._useBus = false;
+            this.bgmBus = null;
+          }
+        },
+        _unlockDecks:function(){
+          var decks = this._ensureDecks();
+          if(!decks) return;
+          for(var i = 0; i < 2; i++){
+            (function(d){
+              if(d.unlocked || d.file) return;
+              d.unlocked = true;
+              var tok = ++d.token;
+              try{
+                d.el.src = AudioSys._SILENT_WAV;
+                var p = d.el.play();
+                if(p && p.then){
+                  p.then(function(){
+                    if(d.token === tok && !d.file){ try{ d.el.pause(); }catch(e){} }
+                  }).catch(function(){});
+                }
+              }catch(e){}
+            })(decks[i]);
+          }
+        },
+        init:function(){
+          if(!this.ctx){
+            try{
+              var AC = window.AudioContext || window.webkitAudioContext;
+              if(AC){
+                this.ctx = new AC();
+                this.master = this.ctx.createGain(); this.master.gain.value = 0.9;
+                this.master.connect(this.ctx.destination);
+                this.musicGain = this.ctx.createGain(); this.musicGain.gain.value = this.MUSIC_VOL;
+                this.musicGain.connect(this.master);
+              }
+            }catch(e){ this.ctx = null; }
+          }
+          this._ensureDecks();
+          this._wireMediaBus();
         },
         resume:function(){
           this.init();
-          if(this.ctx && this.ctx.state === "suspended"){ this.ctx.resume(); }
+          if(this.ctx && this.ctx.state === "suspended"){
+            try{ this.ctx.resume(); }catch(e){}
+          }
+          this._unlockDecks();
         },
         syncTrack:function(){
           var app = document.getElementById("app");
           if(app) app.setAttribute("data-bgm", this.currentTrack);
           window.__bgmTrack = this.currentTrack;
+          var spec = BGM_FILES[this.currentTrack];
+          window.__bgmFile = (spec && spec.file) ? (spec.file + ".mp3") : null;
         },
-        /* 場面遷移に合わせてトラックを切り替える。再生中は短いフェードで繋ぐ */
+        _rampDeckVol:function(deck, target, durSec){
+          deck.targetVol = target;
+          if(this._useBus && this.ctx && deck.gainNode){
+            var now = this.ctx.currentTime, g = deck.gainNode.gain;
+            var safeTarget = Math.max(0.0001, target);
+            g.cancelScheduledValues(now);
+            g.setValueAtTime(Math.max(0.0001, g.value), now);
+            if(durSec <= 0.02){ g.setValueAtTime(safeTarget, now); }
+            else { g.linearRampToValueAtTime(safeTarget, now + durSec); }
+            deck.curVol = target;
+            return;
+          }
+          var mul = this._ducked ? 0.30 : 1.0;
+          var endV = Math.max(0, Math.min(1, target * mul));
+          if(deck.raf){ cancelAnimationFrame(deck.raf); deck.raf = null; }
+          if(durSec <= 0.02){
+            deck.curVol = endV;
+            try{ deck.el.volume = endV; }catch(e){}
+            return;
+          }
+          var startV = (typeof deck.curVol === "number") ? deck.curVol : 0;
+          var t0 = performance.now(), ms = durSec * 1000;
+          var step = function(now){
+            var r = Math.min(1, (now - t0) / ms);
+            var v = startV + (endV - startV) * r;
+            deck.curVol = v;
+            try{ deck.el.volume = Math.max(0, Math.min(1, v)); }catch(e){}
+            if(r < 1){ deck.raf = requestAnimationFrame(step); }
+            else { deck.raf = null; }
+          };
+          deck.raf = requestAnimationFrame(step);
+        },
+        _pauseDeck:function(deck){
+          if(deck.stopTimer){ clearTimeout(deck.stopTimer); deck.stopTimer = null; }
+          if(deck.raf){ cancelAnimationFrame(deck.raf); deck.raf = null; }
+          deck.token++;
+          deck.file = null;
+          deck.targetVol = 0;
+          deck.curVol = 0;
+          if(this._useBus && this.ctx && deck.gainNode){
+            var now = this.ctx.currentTime;
+            deck.gainNode.gain.cancelScheduledValues(now);
+            deck.gainNode.gain.setValueAtTime(0.0001, now);
+          } else {
+            try{ deck.el.volume = 0; }catch(e){}
+          }
+          try{ deck.el.pause(); }catch(e){}
+        },
+        _pauseAllDecks:function(){
+          if(!this._decks) return;
+          this._pauseDeck(this._decks[0]);
+          this._pauseDeck(this._decks[1]);
+        },
+        _playMp3Track:function(spec, fadeSec){
+          var decks = this._ensureDecks();
+          if(!decks || !spec || !spec.file || this._failedFiles[spec.file]) return false;
+          var curIdx = this.activeDeck;
+          var curDeck = decks[curIdx];
+          /* 同一MP3（例: title ⇔ daily）は途切れさせず音量だけ滑らかに調整 */
+          if(this.mode === "mp3" && this.activeFile === spec.file && curDeck.file === spec.file){
+            if(curDeck.stopTimer){ clearTimeout(curDeck.stopTimer); curDeck.stopTimer = null; }
+            this._rampDeckVol(curDeck, spec.vol, Math.max(0.35, fadeSec));
+            return true;
+          }
+          var nextIdx = (this.mode === "mp3") ? (1 - curIdx) : 0;
+          var nextDeck = decks[nextIdx];
+          var prevDeck = decks[1 - nextIdx];
+          if(nextDeck.stopTimer){ clearTimeout(nextDeck.stopTimer); nextDeck.stopTimer = null; }
+          if(nextDeck.raf){ cancelAnimationFrame(nextDeck.raf); nextDeck.raf = null; }
+          if(this.mode === "synth"){
+            if(this.fadeTimer){ clearTimeout(this.fadeTimer); this.fadeTimer = null; }
+            this._stopLoop();
+          }
+          var url = "assets/bgm/" + spec.file + ".mp3?v=" + BGM_VER;
+          var seq = ++this._switchSeq;
+          var tok = ++nextDeck.token;
+          nextDeck.file = spec.file;
+          nextDeck.unlocked = true;
+          try{
+            nextDeck.el.pause();
+            nextDeck.el.loop = true;
+            nextDeck.el.src = url;
+            nextDeck.el.currentTime = 0;
+            if(this._useBus && this.ctx && nextDeck.gainNode){
+              nextDeck.el.volume = 1.0;
+              var now = this.ctx.currentTime;
+              nextDeck.gainNode.gain.cancelScheduledValues(now);
+              nextDeck.gainNode.gain.setValueAtTime(0.0001, now);
+              nextDeck.curVol = 0;
+            } else {
+              nextDeck.curVol = 0;
+              nextDeck.el.volume = 0;
+            }
+          }catch(e){
+            nextDeck.file = null;
+            return false;
+          }
+          this.activeDeck = nextIdx;
+          this.activeFile = spec.file;
+          this.mode = "mp3";
+          this.playing = true;
+          var self = this;
+          var p = null;
+          try{ p = nextDeck.el.play(); }catch(e){ p = null; }
+          var fadeIn = Math.max(0.25, fadeSec || 0.65);
+          this._rampDeckVol(nextDeck, spec.vol, fadeIn);
+          if(prevDeck && prevDeck !== nextDeck && prevDeck.file){
+            if(prevDeck.stopTimer){ clearTimeout(prevDeck.stopTimer); prevDeck.stopTimer = null; }
+            this._rampDeckVol(prevDeck, 0, Math.max(0.25, fadeSec || 0.65));
+            var prevTok = prevDeck.token;
+            prevDeck.stopTimer = setTimeout(function(){
+              prevDeck.stopTimer = null;
+              if(prevDeck.token === prevTok){ self._pauseDeck(prevDeck); }
+            }, Math.round(Math.max(0.25, fadeSec || 0.65) * 1000) + 80);
+          }
+          if(p && typeof p.catch === "function"){
+            p.catch(function(){
+              if(seq !== self._switchSeq || nextDeck.token !== tok || !self.playing || !self.on) return;
+              if(self._failedFiles[spec.file]){
+                self._pauseDeck(nextDeck);
+                self.activeFile = null;
+                self.mode = "synth";
+                self._startSynthImmediate();
+              }
+            });
+          }
+          return true;
+        },
+        _startSynthImmediate:function(){
+          if(!this.ctx) return;
+          if(this.fadeTimer){ clearTimeout(this.fadeTimer); this.fadeTimer = null; }
+          this._stopLoop();
+          var now = this.ctx.currentTime, g = this.musicGain.gain;
+          var target = this._ducked ? (this.MUSIC_VOL * 0.4) : this.MUSIC_VOL;
+          g.cancelScheduledValues(now);
+          g.setValueAtTime(target, now);
+          this._startLoop();
+          this.mode = "synth";
+          this.playing = true;
+        },
+        /* 場面遷移に合わせてトラックを切り替える。再生中はクロスフェードで滑らかに繋ぐ */
         setTrack:function(name){
-          if(!BGM_TRACKS[name]) return;
+          if(!BGM_FILES[name] && !BGM_TRACKS[name]) return;
           var changed = name !== this.currentTrack;
           this.currentTrack = name;
           this.syncTrack();
-          if(!changed || !this.ctx || !this.on || !this.timer) return;
+          if(!changed || !this.on || !this.playing) return;
+          var spec = BGM_FILES[name];
+          if(spec && spec.file && !this._failedFiles[spec.file]){
+            if(this._playMp3Track(spec, 0.7)) return;
+          }
+          /* MP3なし（OPフォールバック等）または読み込み失敗時はWebAudio合成で切替 */
+          if(this.mode === "mp3"){
+            this._pauseAllDecks();
+            this.activeFile = null;
+            this._startSynthImmediate();
+            return;
+          }
+          if(!this.ctx || !this.timer) return;
           var self = this, now = this.ctx.currentTime, g = this.musicGain.gain;
           g.cancelScheduledValues(now);
           g.setValueAtTime(g.value, now);
@@ -2421,13 +2706,14 @@
           if(this.fadeTimer) clearTimeout(this.fadeTimer);
           this.fadeTimer = setTimeout(function(){
             self.fadeTimer = null;
-            if(!self.ctx || !self.on) return;
+            if(!self.ctx || !self.on || !self.playing) return;
             self._stopLoop();
             self._startLoop();
             var t2 = self.ctx.currentTime, g2 = self.musicGain.gain;
+            var target = self._ducked ? (self.MUSIC_VOL * 0.4) : self.MUSIC_VOL;
             g2.cancelScheduledValues(t2);
             g2.setValueAtTime(0.0001, t2);
-            g2.linearRampToValueAtTime(self.MUSIC_VOL, t2 + 0.5);
+            g2.linearRampToValueAtTime(target, t2 + 0.5);
           }, 380);
         },
         tone:function(freq, time, dur, type, vol, dest){
@@ -2448,16 +2734,25 @@
           else { this.tone(330, t, 0.14, "sine", 0.06); }
         },
         startMusic:function(){
-          if(!this.ctx || this.timer) return;
+          if(!this.on) return;
+          this.init();
+          if(this.playing) return;
           if(this.fadeTimer){ clearTimeout(this.fadeTimer); this.fadeTimer = null; }
-          var now = this.ctx.currentTime, g = this.musicGain.gain;
-          g.cancelScheduledValues(now);
-          g.setValueAtTime(this.MUSIC_VOL, now);
-          this._startLoop();
+          var spec = BGM_FILES[this.currentTrack];
+          if(spec && spec.file && !this._failedFiles[spec.file]){
+            if(this._playMp3Track(spec, 0.45)){
+              this.syncTrack();
+              return;
+            }
+          }
+          if(!this.ctx) return;
+          this._startSynthImmediate();
           this.syncTrack();
         },
         _startLoop:function(){
-          var cfg = BGM_TRACKS[this.currentTrack] || BGM_TRACKS.daily;
+          var spec = BGM_FILES[this.currentTrack];
+          var synthKey = (spec && spec.synth) ? spec.synth : this.currentTrack;
+          var cfg = BGM_TRACKS[synthKey] || BGM_TRACKS.daily;
           var self = this;
           this.step = 0;
           var playBar = function(){
@@ -2473,13 +2768,177 @@
           this.timer = setInterval(playBar, cfg.barMs);
         },
         _stopLoop:function(){ if(this.timer){ clearInterval(this.timer); this.timer = null; } },
+        setVoiceDuck:function(duck){
+          this._ducked = !!duck;
+          var dur = duck ? 0.16 : 0.35;
+          if(this.ctx && this.musicGain && this.on){
+            var now = this.ctx.currentTime, g = this.musicGain.gain;
+            var target = duck ? (this.MUSIC_VOL * 0.4) : this.MUSIC_VOL;
+            g.cancelScheduledValues(now);
+            g.setValueAtTime(g.value, now);
+            g.linearRampToValueAtTime(target, now + dur);
+          }
+          if(this._useBus && this.ctx && this.bgmBus){
+            var t = this.ctx.currentTime, bg = this.bgmBus.gain;
+            var bTarget = duck ? 0.30 : 1.0;
+            bg.cancelScheduledValues(t);
+            bg.setValueAtTime(bg.value, t);
+            bg.linearRampToValueAtTime(bTarget, t + dur);
+          } else if(this._decks && this.mode === "mp3" && this.playing){
+            var d = this._decks[this.activeDeck];
+            if(d && d.file){ this._rampDeckVol(d, d.targetVol, dur); }
+          }
+        },
         stopMusic:function(){
+          this._switchSeq++;
+          this.playing = false;
+          this.mode = "none";
+          this.activeFile = null;
           if(this.fadeTimer){ clearTimeout(this.fadeTimer); this.fadeTimer = null; }
           this._stopLoop();
+          this._pauseAllDecks();
+        }
+      };
+      /* ================= フルボイス（4キャラ・66行＋名前呼びハイブリッド対応） ================= */
+      var VOICE_VER = "20261214v7c";
+      var VOICE_MAP = {"マスター|お、来たね新入りくん。エプロンはそこ。初日は緊張するだろうけど、まずは笑顔だよ、笑顔。":{"d":"v_m01"},"マスター|うちは学生さんのお客さんが多いんだ。常連さんもね。……さあ、開店だ。":{"d":"v_m02"},"栞|あら、新しい子？ ……ふふ、エプロンが曲がってるわよ。":{"d":"v_s01"},"栞|謝らなくていいの。よく来る常連だから、顔を覚えてちょうだい。……ねえ、新入りくん。":{"d":"v_s02"},"栞|あら、元気がいいのね。……いいわ、その意気。そのうち私の好みも覚えてもらおうかしら。":{"d":"v_s03"},"栞|……ふふ、固まっちゃった。まあ、焦らなくていいわ。少しずつ慣れていきましょ。":{"d":"v_s04"},"栞|じゃあ注文ね。シシリアーナ……アンチョビとオリーブの、大人の味のやつ。いつもの、って言えば通じるようにしておいて。":{"d":"v_s05"},"栞|あら、頼もしい。……期待してるわよ、新入りくん。":{"d":"v_s06"},"栞|ふふ、仕方ないわね。アンチョビとオリーブ。……次は覚えててちょうだい？":{"d":"v_s07"},"栞|焼き上がり、楽しみにしてる。……下手でもいいのよ。気持ちがこもってれば、ね。":{"d":"v_s08"},"マスター|失敗しても大丈夫。次の一枚、焼いてみよう！":{"d":"v_m03"},"陽菜|えっ、ここでバイト始めたの？ じゃあ、いっぱい食べに来なきゃ！":{"d":"v_h01"},"陽菜|通りかかっただけだよ。……でね、今から食べるから！ マルゲリータ、いちばん大きいの！":{"d":"v_h02"},"陽菜|おお〜！ 言ったね！？ 期待しちゃうよ。バジル多めでお願いね！":{"d":"v_h03"},"陽菜|えー、弱気！ でもまあ、下手でも食べてあげるよ。友達だもんね！":{"d":"v_h04"},"陽菜|ん〜！ このトマトの酸っぱさとチーズのとろけ具合……！ {name}のピザ、悪くないじゃん！":{"d":"v_h05","a":"v_h05_alt"},"陽菜|わ、気づいた！？ ……へへ、ありがと。やっぱり{name}は分かってるなあ。":{"d":"v_h06","a":"v_h06_alt"},"陽菜|正直か！ まあ、それでも美味しいよ。次は一人で焼いてみせてよね。":{"d":"v_h07"},"陽菜|ごちそうさま！ また来るね。……学校でも、よろしく！":{"d":"v_h08"},"紬|……あの……あんバターピザ……ください……。":{"d":"v_t01"},"紬|……！ ……覚えて、くれてたんですか……。……ありがとう、ございます……。":{"d":"v_t02"},"紬|……ごめんなさい……。……その、まだ……見せられるものじゃ、なくて……。":{"d":"v_t03"},"紬|……！ ……うん……。":{"d":"v_t04"},"紬|……ありがとう……ございます……。":{"d":"v_t05"},"栞|……ねえ、新入りくん。いえ、{name}。私ね、卒業後の進路、まだ決められてないの。":{"d":"v_s09","a":"v_s09_alt"},"栞|みんなは「栞なら大丈夫」って言う。でも本当は……怖いの。あの店に来るのだけが、息抜きだった。":{"d":"v_s10"},"栞|……ふふ、ありがとう。誰かに聞いてもらうの、初めてだった。……少し、軽くなったわ。":{"d":"v_s11"},"栞|……そう言われると、少しだけ楽ね。ありがとう。でも、根拠のない大丈夫は、もう卒業しなきゃね。":{"d":"v_s12"},"栞|……ぷっ。何それ。……でも、悪くない考えかも。生地を寝かせる時間も、必要だものね。":{"d":"v_s13"},"栞|今度の週末、店は繁忙日でしょう？ 私もお客さんとして行くわ。……{name}の焼くピザ、最後の――いえ、また食べさせてね。":{"d":"v_s14","a":"v_s14_alt"},"陽菜|ねえ{name}。……私さ、この店でバイトしたいなって思ってるんだ。でも、私みたいな食いしん坊、雇ってもらえるかな……。":{"d":"v_h09","a":"v_h09_alt"},"陽菜|……！ ほ、本当！？ ……へへ、そっか。……よし、マスターに聞いてみる！ {name}がそう言うなら、勇気出る！":{"d":"v_h10","a":"v_h10_alt"},"陽菜|そ、そうだよね。悩んでても始まらないか。……背中押してくれてありがと！":{"d":"v_h11"},"陽菜|うっ……的確すぎて反論できない……。でも！ 食べる専門の才能ってのもあると思うんだよね！？":{"d":"v_h12"},"陽菜|週末の繁忙日、私もお客さんで行くからね。もしバイトになったら……その時は先輩、よろしく！":{"d":"v_h13"},"紬|……あの……見て、ください……。お店の……メニューボードの、絵……描いてみたんです……。":{"d":"v_t06"},"紬|……あ……ありがとう、ございます……。（ほ、褒められた……）":{"d":"v_t07"},"紬|あの……このお店のポップ、私が描いてもいいですか？":{"d":"v_t08"},"紬|……ずっと、描いてみたいなって思ってたんです……。でも、自信がなくて……。":{"d":"v_t09"},"紬|……！ ……いいん、ですか……？ ……うん……！ {name}さんが一緒なら……行ってみます……！":{"d":"v_t10","a":"v_t10_alt"},"紬|……ありがとう……。……いつか、勇気を出して……マスターに、見せてみます……。":{"d":"v_t11"},"紬|……あ……うん……。……ありがとう……。":{"d":"v_t12"},"紬|……週末の繁忙日……私も、来ます……。……{name}さんのピザ、楽しみにしてます……。":{"d":"v_t13","a":"v_t13_alt"},"マスター|今日は週末の繁忙日！ 予約もいっぱいだ。新入りくん、今日は君の腕の見せどころだよ！":{"d":"v_m04"},"栞|……あら。忙しいのに、私の好みまで覚えててくれたのね。……ふふ、ありがとう。":{"d":"v_s15"},"陽菜|わあ、このバジルの量……！ {name}、分かってる〜！ 忙しいのにありがとう！":{"d":"v_h14","a":"v_h14_alt"},"紬|……！ ……あんバターの、とろけ具合……完璧です……。……ありがとう……！":{"d":"v_t14"},"栞|繁忙日、お疲れさま。……ねえ、{name}。私、決めたわ。進路、逃げずに向き合う。":{"d":"v_s16","a":"v_s16_alt"},"栞|あの日、話を聞いてくれたから。……そして今日のピザ、最高だった。":{"d":"v_s17"},"栞|忙しい日だったのに、私の『いつもの』、完璧だった。……ふふ、頼れるようになったじゃない。":{"d":"v_s18"},"栞|卒業しても、この店には来るわ。「いつもの」を頼みにね。……その時はまた、焼いてちょうだい？":{"d":"v_s19"},"栞|……ふふ、ありがとう。……頼りにしてるわよ、{name}。":{"d":"v_s20","a":"v_s20_alt"},"陽菜|{name}！ 見て見て、エプロン！ マスターにOKもらえたの、私も今日からここのバイト！":{"d":"v_h15","a":"v_h15_alt"},"陽菜|背中を押してくれたの、{name}だもんね。……これからは同級生で、クラスメイトで、同僚！":{"d":"v_h16","a":"v_h16_alt"},"陽菜|まかないはマルゲリータでお願いね、先輩！ ……なんてね。よろしく、{name}！":{"d":"v_h17","a":"v_h17_alt"},"紬|……{name}さん……見て、ください……。マスターが……私の絵を、メニューボードに使ってくれるって……！":{"d":"v_t15","a":"v_t15_alt"},"紬|……一緒に提案してくれたから……私、一歩、踏み出せました……。ありがとう……。":{"d":"v_t16"},"紬|……今度……{name}さんのピザの絵も……描かせてください……。……一番、美味しそうに描きます……。":{"d":"v_t17","a":"v_t17_alt"},"マスター|繁忙日、お疲れさま。……{name}、今日からお前を弟子と認める。窯の火は、ここからが本番だぞ。":{"d":"v_m05","a":"v_m05_alt"},"栞|……あの子、今日も窯しか見ていないわね。":{"d":"v_s21"},"陽菜|うん。さっき声かけたら、生地に返事してた……。":{"d":"v_h18"},"紬|……でも……ピザ……本当に、美味しそう……。":{"d":"v_t18"},"陽菜|ねえ、はっきりしてよ！ 誰のピザが一番大事なの！？":{"d":"v_h19"},"栞|全員の注文を平等に、ね。……ふふ、誰にも嫌われたくないのね":{"d":"v_s22"},"紬|……わたしも……待ってたのに……":{"d":"v_t19"},"マスター|お、おいおい、3人とも落ち着けって！ 店の中で修羅場は勘弁してくれ――！":{"d":"v_m06"}};
+      var VoiceSys = {
+        on: true,
+        unlocked: false,
+        currentUrl: null,
+        _preloaded: {},
+        _el: function(){ return document.getElementById("voiceAudio"); },
+        _btn: function(){ return document.getElementById("voiceReplay"); },
+        _setUI: function(hasVoice, playing){
+          var b = this._btn();
+          if(!b) return;
+          b.classList.toggle("show", !!hasVoice);
+          b.classList.toggle("playing", !!playing);
+          var lbl = b.querySelector(".vr-lbl");
+          if(lbl) lbl.textContent = playing ? "再生中" : "もう一度";
+        },
+        unlock: function(){
+          if(this.unlocked) return;
+          var el = this._el();
+          if(!el) return;
+          this.unlocked = true;
+          try{
+            el.src = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
+            var p = el.play();
+            if(p && p.then){ p.then(function(){ el.pause(); }).catch(function(){}); }
+          }catch(e){}
+        },
+        resolveUrl: function(sp, tx){
+          if(!sp || sp === "me") return null;
+          var entry = VOICE_MAP[sp + "|" + tx];
+          if(!entry) return null;
+          var useAlt = state && state.name && state.name !== "ハルト" && entry.a;
+          var id = useAlt ? entry.a : entry.d;
+          return "assets/voices/" + id + ".mp3?v=" + VOICE_VER;
+        },
+        preloadUrl: function(url){
+          if(!url || this._preloaded[url]) return;
+          this._preloaded[url] = true;
+          try{
+            var a = new Audio();
+            a.preload = "auto";
+            a.src = url;
+          }catch(e){}
+        },
+        preloadUpcoming: function(){
+          if(!state || !state.queue) return;
+          var found = 0;
+          for(var i = 0; i < state.queue.length && found < 2; i++){
+            var st = state.queue[i];
+            if(st && st.tx && st.sp && st.sp !== "me"){
+              var u = this.resolveUrl(st.sp, st.tx);
+              if(u){ this.preloadUrl(u); found++; }
+            }
+          }
+        },
+        stop: function(keepButton){
+          var el = this._el();
+          if(el){
+            try{ el.pause(); el.currentTime = 0; }catch(e){}
+          }
+          AudioSys.setVoiceDuck(false);
+          if(!keepButton){
+            this.currentUrl = null;
+            this._setUI(false, false);
+          } else {
+            this._setUI(!!this.currentUrl, false);
+          }
+        },
+        playUrl: function(url){
+          var el = this._el();
+          if(!el || !url) return;
+          var self = this;
+          this.currentUrl = url;
+          if(!this.on || !AudioSys.on){
+            this.stop(true);
+            return;
+          }
+          try{
+            el.pause();
+            el.src = url;
+            el.currentTime = 0;
+            el.volume = 1.0;
+            el.onended = function(){
+              AudioSys.setVoiceDuck(false);
+              self._setUI(!!self.currentUrl, false);
+            };
+            el.onerror = function(){
+              AudioSys.setVoiceDuck(false);
+              self._setUI(!!self.currentUrl, false);
+            };
+            AudioSys.setVoiceDuck(true);
+            this._setUI(true, true);
+            var p = el.play();
+            if(p && p.catch){
+              p.catch(function(){
+                AudioSys.setVoiceDuck(false);
+                self._setUI(true, false);
+              });
+            }
+          }catch(e){
+            AudioSys.setVoiceDuck(false);
+            this._setUI(true, false);
+          }
+        },
+        playFor: function(sp, tx){
+          var url = this.resolveUrl(sp, tx);
+          if(!url){
+            this.stop(false);
+            this.preloadUpcoming();
+            return;
+          }
+          this.playUrl(url);
+          this.preloadUpcoming();
+        },
+        replay: function(){
+          if(!this.currentUrl) return;
+          AudioSys.resume();
+          this.unlock();
+          if(!AudioSys.on){ toggleSound(); }
+          if(!this.on){ this.toggle(); }
+          this.playUrl(this.currentUrl);
+        },
+        toggle: function(){
+          this.on = !this.on;
+          var btn = document.getElementById("voiceBtn");
+          if(btn){
+            btn.textContent = this.on ? "🗣 声 ON" : "🔇 声 OFF";
+            btn.classList.toggle("off", !this.on);
+          }
+          if(!this.on){
+            this.stop(true);
+          } else if(this.currentUrl && AudioSys.on && dialogEl.classList.contains("show")){
+            this.playUrl(this.currentUrl);
+          }
         }
       };
       /* ================= シナリオ ================= */
-      /* step: {bg} {ch,ex} {sp,tx} {choice:[{label,fx,steps}]} {finale:true} */
+      /* step: {bg} {bgm} {ch,ex} {sp,tx} {choice:[{label,fx,steps}]} {finale:true} */
       var SCRIPT = [
         { bg:"exterior" },
         { sp:null, tx:"春。調理専門学校の近くにある、小さなピザ屋「あかいろピザ」。\n赤いコンテナのお店の前で、{name}は深呼吸をした。" },
@@ -2493,8 +2952,9 @@
         { sp:"マスター", tx:"うちは学生さんのお客さんが多いんだ。常連さんもね。……さあ、開店だ。" },
         { ch:null },
         { bg:"interior" },
-        { sp:null, tx:"―― バイト初日。最初のお客さんは、店の常連で、学校の先輩でもある朝倉栞さんだった。" },
         /* ===== 栞・出会い ===== */
+        { bgm:"shiori" },
+        { sp:null, tx:"―― バイト初日。最初のお客さんは、店の常連で、学校の先輩でもある朝倉栞さんだった。" },
         { ch:"asakura", ex:"tease" },
         { sp:"栞", tx:"あら、新しい子？ ……ふふ、エプロンが曲がってるわよ。" },
         { sp:"me", tx:"えっ、あ、本当だ。す、すみません……！" },
@@ -2524,6 +2984,7 @@
         { sp:"栞", tx:"焼き上がり、楽しみにしてる。……下手でもいいのよ。気持ちがこもってれば、ね。" },
         { ch:null },
         /* ===== 主人公・初めての窯（焦げピザ） ===== */
+        { bgm:"daily" },
         { ch:"hero", ex:"panic" },
         { sp:"me", tx:"（……うわっ、や、やっちゃった……！ 窯の火が強すぎて、栞先輩のシシリアーナ、縁が真っ黒に焦げてる……！）" },
         { ch:"manager", ex:"craft" },
@@ -2533,6 +2994,7 @@
         { sp:null, tx:"焼き直した二枚目は、なんとか形になった。栞は「気持ちがこもってる」と言って、笑って食べてくれた。" },
         { ch:null },
         /* ===== 陽菜・出会い ===== */
+        { bgm:"hina" },
         { bg:"exterior" },
         { sp:null, tx:"―― 数日後。バイト帰りの店の前で、同級生とばったり会った。" },
         { sp:null, tx:"（同じクラスの小日向陽菜だ。相変わらず行動派で、食いしん坊）" },
@@ -2571,6 +3033,7 @@
         { sp:"陽菜", tx:"ごちそうさま！ また来るね。……学校でも、よろしく！" },
         { ch:null },
         /* ===== 紬・出会い ===== */
+        { bgm:"tsumugi" },
         { sp:null, tx:"―― 夕方。店の隅の席に、いつも静かに座る子がいる。1年生の白瀬紬さん。注文の声は、いつも小さめだ。" },
         { ch:"aoi", ex:"shy" },
         { sp:"紬", tx:"……あの……あんバターピザ……ください……。" },
@@ -2600,6 +3063,7 @@
         { ch:null },
         { sp:null, tx:"―― 数週間が過ぎ、{name}は少しずつ店にも学校にも慣れてきた。\nそして、3人それぞれの「秘密」に触れる日がやってくる。" },
         /* ===== 栞・深掘り ===== */
+        { bgm:"shiori" },
         { bg:"sunset" },
         { sp:null, tx:"―― ある日の閉店後。夕焼けの帰り道で、栞と一緒になった。" },
         { ch:"asakura", ex:"serious" },
@@ -2621,6 +3085,7 @@
         { sp:"栞", tx:"今度の週末、店は繁忙日でしょう？ 私もお客さんとして行くわ。……{name}の焼くピザ、最後の――いえ、また食べさせてね。" },
         { ch:null },
         /* ===== 陽菜・深掘り ===== */
+        { bgm:"hina" },
         { bg:"interior" },
         { sp:null, tx:"―― 放課後。陽菜が、カウンター越しに真剣な顔で話しかけてきた。" },
         { ch:"hina", ex:"serious" },
@@ -2643,6 +3108,7 @@
         { sp:"陽菜", tx:"週末の繁忙日、私もお客さんで行くからね。もしバイトになったら……その時は先輩、よろしく！" },
         { ch:null },
         /* ===== 紬・深掘り ===== */
+        { bgm:"tsumugi" },
         { sp:null, tx:"―― 雨上がりの夕方。紬が、意を決したようにスケッチブックを差し出した。" },
         { ch:"aoi", ex:"shy" },
         { sp:"紬", tx:"……あの……見て、ください……。お店の……メニューボードの、絵……描いてみたんです……。" },
@@ -2834,6 +3300,13 @@
         }
         return key;
       }
+      /* エンディング種別に応じた専用BGMトラックを返す */
+      function endingBgmFor(key, maxedKey){
+        if(key === "hidden") return "shuraba";
+        if(key === "normal" || key === "zero") return "bad";
+        if((key === "asakura" || key === "hina" || key === "aoi") && maxedKey === key) return "ed_max";
+        return "ed_normal";
+      }
       /* カタログIDにエンドカードがある場合はその画像、なければ null */
       function endingCardSrcFor(catalogId){
         if(catalogId === "asakura_max") return ENDCARDS.asakura;
@@ -2900,8 +3373,6 @@
         var layers = document.querySelectorAll(".bg-layer");
         for(var i = 0; i < layers.length; i++){ layers[i].classList.remove("active"); }
         var el = $("bg-" + name); if(el) el.classList.add("active");
-        /* BGMは背景に連動：夕方・夜は落ち着いた曲、それ以外の昼場面は日常曲 */
-        AudioSys.setTrack((name === "evening" || name === "sunset") ? "evening" : "daily");
       }
       /* キャラシート切り抜き（表情バストアップ） */
       var CHAR_IMG = {
@@ -3021,14 +3492,16 @@
           speakerEl.textContent = (sp === "me") ? state.name : sp;
         }
         typeText(subst(tx));
+        VoiceSys.playFor(sp, tx);
       }
       function processNext(){
         if(!state) return;
         while(state.queue.length){
           var step = state.queue.shift();
           if(step.bg){ setBg(step.bg); continue; }
+          if(step.bgm){ AudioSys.setTrack(step.bgm); continue; }
           if("ch" in step){ setChar(step.ch, step.ex); continue; }
-          if(step.finale){ chapterCard("最終話 ― 週末の繁忙日"); continue; }
+          if(step.finale){ AudioSys.setTrack("finale"); chapterCard("最終話 ― 週末の繁忙日"); continue; }
           /* 栞ルート終盤の時間帯そろえ：最終イベント冒頭は、栞エンディングへ進み得る位置にいる場合のみ夕方。
              それ以外は従来どおり店内（他ルート・通常場面は無変更） */
           if(step.finaleBg){ setBg(shioriEndingPath() ? "sunset" : "interior"); continue; }
@@ -3049,6 +3522,7 @@
             var key = pickEnding();
             state.currentEnding = key;
             state.afterEnd = true;
+            AudioSys.setTrack(endingBgmFor(key, state.maxed));
             if(state.maxed){ showMaxPopup(state.maxed); AudioSys.pop(true); }
             var lines = ENDINGS[key].lines.slice();
             for(var i = lines.length - 1; i >= 0; i--){ state.queue.unshift(lines[i]); }
@@ -3106,7 +3580,7 @@
           b.type = "button"; b.className = "choice-btn"; b.textContent = opt.label;
           b.addEventListener("click", function(ev){
             ev.stopPropagation();
-            AudioSys.resume();
+            AudioSys.resume(); VoiceSys.unlock();
             chooseOption(opt);
           });
           choiceEl.appendChild(b);
@@ -3144,7 +3618,7 @@
           if(typeTimer) clearInterval(typeTimer);
           typing = false; textEl.textContent = fullText; return;
         }
-        AudioSys.resume(); AudioSys.blip();
+        AudioSys.resume(); VoiceSys.unlock(); AudioSys.blip();
         processNext();
       }
       dialogEl.addEventListener("click", function(){ advance(); });
@@ -3322,6 +3796,15 @@
         e.stopPropagation();
         toggleSound();
       });
+      $("voiceBtn").addEventListener("click", function(e){
+        e.stopPropagation();
+        AudioSys.resume(); VoiceSys.unlock();
+        VoiceSys.toggle();
+      });
+      $("voiceReplay").addEventListener("click", function(e){
+        e.stopPropagation();
+        VoiceSys.replay();
+      });
       /* ---------- 開始 / 終了 ---------- */
       $("nameInput").addEventListener("input", function(){
         var v = this.value.trim();
@@ -3332,6 +3815,8 @@
         $("heroNameLabel").textContent = v ? v : "あなた";
       })();
       function startGame(){
+        VoiceSys.unlock();
+        VoiceSys.stop(false);
         var name = $("nameInput").value.trim() || "ハルト";
         state = freshState(name);
         $("titleScreen").classList.remove("show");
@@ -3339,9 +3824,11 @@
         dialogEl.classList.add("show");
         $("topBar").classList.add("show");
         setChar(null); setBg("exterior");
+        AudioSys.setTrack("daily");
         processNext();
       }
       function showEndScreen(){
+        VoiceSys.stop(false);
         var key = state.currentEnding || "normal";
         var end = ENDINGS[key];
         dialogEl.classList.remove("show");
@@ -3384,7 +3871,7 @@
         });
         $("endAff").innerHTML = rows;
         $("endScreen").classList.add("show");
-        AudioSys.setTrack("ending");
+        AudioSys.setTrack(endingBgmFor(key, state.maxed));
         AudioSys.pop(true);
         /* 全エンディング達成の特典：今回の記録で初めて 9/9 になった瞬間だけ、
            エンディング画面の上に特典カードを大きく出す（再訪時は出さない。
@@ -3743,6 +4230,7 @@
         if(!AudioSys.on){
           if(opActive && opUsingFile){ try{ $("opAudio").pause(); }catch(e){} }
           AudioSys.stopMusic();
+          VoiceSys.stop(true);
           return;
         }
         if(opActive){
@@ -3953,7 +4441,7 @@
       });
       /* 「バイトをはじめる」→ OP → 本編 */
       $("startBtn").addEventListener("click", function(){
-        AudioSys.resume();
+        AudioSys.resume(); VoiceSys.unlock();
         startOpening("game");
       });
       /* タイトルからいつでもOPを見直せる */
@@ -3970,6 +4458,7 @@
         dialogEl.classList.add("show");
         $("topBar").classList.add("show");
         setChar(null); setBg("exterior");
+        AudioSys.setTrack("daily");
         if(AudioSys.on) AudioSys.startMusic();
         processNext();
       });
