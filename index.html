@@ -373,7 +373,7 @@
         text-shadow:0 3px 0 var(--accent-dark), 0 6px 14px rgba(120,40,10,.45);
         letter-spacing:.03em;
       }
-      .game-sub{ color:#fff; font-weight:700; font-size:14px; margin:2px 0 16px; text-shadow:0 1px 5px rgba(23,43,68,.8), 0 0 12px rgba(23,43,68,.45); }
+      .game-sub{ color:#fff; font-weight:700; font-size:clamp(11px,3.6vw,14px); white-space:nowrap; margin:2px 0 16px; text-shadow:0 1px 5px rgba(23,43,68,.8), 0 0 12px rgba(23,43,68,.45); }
       .name-box{
         background:rgba(255,255,255,.92); border:3px solid var(--wood); border-radius:14px;
         padding:14px 16px; width:min(92%,360px); margin-bottom:14px;
@@ -2073,7 +2073,7 @@
           <p class="op-note" id="opNote" hidden>歌入り音源は準備中です ― いまはインスト版テーマでお届けします</p>
         </div>
       </section>
-      <audio id="opAudio" src="assets/op-song.mp3" preload="none"></audio>
+      <audio id="opAudio" src="assets/op-song.mp3" preload="auto"></audio>
       <audio id="voiceAudio" preload="auto" playsinline></audio>
       <audio id="bgmAudioA" loop preload="none" playsinline></audio>
       <audio id="bgmAudioB" loop preload="none" playsinline></audio>
@@ -4255,11 +4255,11 @@
           AudioSys.startMusic();
         }
       }
-      function startOpFallback(){
+      function startOpFallback(permanent){
         if(!opActive) return;
         if(opUsingFile){ try{ $("opAudio").pause(); }catch(e){} opUsingFile = false; }
         if(opWatchdog){ clearTimeout(opWatchdog); opWatchdog = null; }
-        opFallback = true; opFileState = "ng";
+        opFallback = true; if(permanent !== false) opFileState = "ng";
         $("opNote").hidden = false;
         if(!AudioSys.on) return;
         AudioSys.stopMusic();
@@ -4282,8 +4282,8 @@
         if(opWatchdog) clearTimeout(opWatchdog);
         opWatchdog = setTimeout(function(){
           opWatchdog = null;
-          if(opActive && opUsingFile && a.readyState < 3) startOpFallback();
-        }, 1600);
+          if(opActive && opUsingFile && a.readyState < 3) startOpFallback(false);
+        }, 4000);
       }
       $("opAudio").addEventListener("error", function(){
         opFileState = "ng";
