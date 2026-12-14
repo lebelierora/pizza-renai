@@ -2372,8 +2372,6 @@
         margin:8px 0 6px;
         padding:0 12px;
         line-height:1.35;
-        text-wrap:balance;
-        word-break:auto-phrase;
         line-break:strict;
       }
       #endTitle.end-title-one{
@@ -2408,12 +2406,12 @@
         font-size:clamp(13px, 3.55vw, 14.5px);
         line-height:1.72;
         max-width:460px;
-        padding:0 14px;
+        padding:0 12px;
         margin:0 auto;
         white-space:normal;
         line-break:strict;
-        word-break:auto-phrase;
-        text-wrap:balance;
+        word-break:normal;
+        overflow-wrap:break-word;
       }
       #endText .end-name{ white-space:nowrap; }
       .end-aff{
@@ -4255,7 +4253,7 @@
             { sp:"栞", tx:"……ふふ、ありがとう。……頼りにしてるわよ、{name}。" },
             { sp:null, tx:"夕焼けの中、栞は少し照れたように笑った。\n二人の距離は、確かに縮まっていた。" }
           ],
-          text:"進路に悩む栞の話を聞き、繁忙日には\n彼女の「いつもの」を完璧に焼き上げた{name}。\n大人っぽい先輩との、ゆっくりと育つ恋の予感――。"
+          text:"進路に悩む栞の話を聞き、繁忙日には\n彼女の「いつもの」を完璧に焼き上げた{name}。\n大人っぽい先輩との、\nゆっくりと育つ恋の予感――。"
         },
         hina: {
           label:"陽菜エンディング", title:"陽菜 ― 同僚はじめました",
@@ -4281,7 +4279,7 @@
             { sp:"me", tx:"本当？ 楽しみにしてるよ。店の看板メニューにしなきゃな。" },
             { sp:null, tx:"恥ずかしそうに笑う紬の笑顔が、少しずつ増えていく――そんな未来が見えた気がした。" }
           ],
-          text:"紬の絵の才能を信じて、\n一緒にマスターへ提案した{name}。\n人見知りの後輩の心が、少しずつ開いていく物語。"
+          text:"紬の絵の才能を信じて、\n一緒にマスターへ提案した{name}。\n人見知りの後輩の心が、\n少しずつ開いていく物語。"
         },
         normal: {
           label:"通常エンディング", title:"通常 ― 修行は続く",
@@ -4292,7 +4290,7 @@
             { sp:"me", tx:"弟子……！ はいっ、よろしくお願いします、マスター！" },
             { sp:null, tx:"恋の予感はまだ先でも、職人への道はここから始まる。{name}の修行の日々は、まだ始まったばかりだ。" }
           ],
-          text:"誰かと特別に近づくことはなかったけれど、\nマスターに弟子と認められた{name}。\nピザ職人としての修行は、ここからが本番――。"
+          text:"誰かと特別に近づくことはなかったけれど、\nマスターに弟子と認められた{name}。\nピザ職人としての修行は、\nここからが本番――。"
         }
       };
       /* 誰の好感度も上げなかった場合の専用エンディング */
