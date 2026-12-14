@@ -373,7 +373,7 @@
         text-shadow:0 3px 0 var(--accent-dark), 0 6px 14px rgba(120,40,10,.45);
         letter-spacing:.03em;
       }
-      .game-sub{ color:#fff; font-weight:700; font-size:clamp(11px,3.6vw,14px); white-space:nowrap; margin:2px 0 16px; text-shadow:0 1px 5px rgba(23,43,68,.8), 0 0 12px rgba(23,43,68,.45); }
+      .game-sub{ color:#fff; font-weight:700; font-size:14px; margin:2px 0 16px; text-shadow:0 1px 5px rgba(23,43,68,.8), 0 0 12px rgba(23,43,68,.45); }
       .name-box{
         background:rgba(255,255,255,.92); border:3px solid var(--wood); border-radius:14px;
         padding:14px 16px; width:min(92%,360px); margin-bottom:14px;
@@ -1540,6 +1540,338 @@
         .end-aff{ padding:6px 14px; margin:8px 0 10px; font-size:13px; line-height:1.7; }
         .end-btns button{ padding:9px 20px; font-size:14px; }
       }
+
+      /* ---------- スタイリッシュ・タイトル画面 v9（全面キービジュアル＋時間帯自動変化＋ガラスドック） ---------- */
+      #titleScreen{
+        overflow:hidden;
+        padding:0 !important;
+        justify-content:flex-start !important;
+        align-items:stretch !important;
+        text-align:left;
+        background:#120a08;
+        font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;
+        user-select:none;
+      }
+      .nt-bg-wrap{
+        position:absolute; inset:0; overflow:hidden; pointer-events:none;
+      }
+      .nt-bg-img{
+        position:absolute; inset:-3%; width:106%; height:106%;
+        object-fit:cover; object-position:50% 34%;
+        opacity:0; transition:opacity .75s ease;
+        animation:ntBgBreath 22s ease-in-out infinite alternate;
+        will-change:transform, opacity; display:block;
+      }
+      .nt-bg-img.active{ opacity:1; }
+      @keyframes ntBgBreath{
+        0%{ transform:scale(1.01) translate3d(0,0,0); }
+        100%{ transform:scale(1.06) translate3d(-1.2%,-0.8%,0); }
+      }
+      .nt-warm-flare{
+        position:absolute; top:-12%; left:-10%; width:78%; height:44%;
+        background:radial-gradient(ellipse at 30% 25%, rgba(255,226,166,.34), rgba(255,164,96,.08) 52%, transparent 75%);
+        mix-blend-mode:screen; pointer-events:none; z-index:2;
+        transition:opacity .6s ease;
+      }
+      #titleScreen[data-mood="night"] .nt-warm-flare{ opacity:.22; }
+      #titleScreen[data-mood="evening"] .nt-warm-flare{
+        background:radial-gradient(ellipse at 35% 28%, rgba(255,166,94,.42), rgba(226,86,58,.14) 55%, transparent 78%);
+      }
+      .nt-scrim-top{
+        position:absolute; left:0; right:0; top:0; height:40%;
+        background:linear-gradient(180deg, rgba(16,10,12,.58) 0%, rgba(16,10,12,.22) 55%, rgba(16,10,12,0) 100%);
+        pointer-events:none; z-index:2;
+      }
+      #titleParticleCanvas{
+        position:absolute; inset:0; width:100%; height:100%;
+        pointer-events:none; z-index:3;
+      }
+      .nt-scrim-bottom{
+        position:absolute; left:0; right:0; bottom:0; height:64%;
+        background:linear-gradient(180deg, rgba(18,10,8,0) 0%, rgba(20,11,8,.28) 38%, rgba(18,10,8,.76) 72%, rgba(14,7,5,.95) 100%);
+        pointer-events:none; z-index:4;
+      }
+      .nt-hud{
+        position:relative; z-index:12;
+        display:flex; align-items:center; justify-content:space-between;
+        padding:calc(12px + env(safe-area-inset-top)) 14px 0;
+        gap:8px; flex:none;
+      }
+      .nt-badge{
+        display:inline-flex; align-items:center; gap:6px;
+        background:rgba(20,12,9,.54);
+        backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+        border:1px solid rgba(255,217,168,.32);
+        border-radius:999px; padding:5px 11px; min-height:32px;
+        font-size:10.5px; font-weight:800; letter-spacing:.08em;
+        color:#ffe8c4; white-space:nowrap;
+        transition:transform .12s ease, border-color .18s ease, background .18s ease;
+      }
+      .nt-badge:active{ transform:translateY(2px); }
+      .nt-badge-dot{
+        width:6px; height:6px; border-radius:50%;
+        background:#ff6c4c; box-shadow:0 0 8px #ff7b54;
+        animation:ntPulse 2.2s ease-in-out infinite;
+      }
+      @keyframes ntPulse{ 0%,100%{ opacity:1; transform:scale(1); } 50%{ opacity:.45; transform:scale(.82); } }
+      .nt-hud-actions{ display:flex; align-items:center; gap:6px; }
+      .nt-hud-btn{
+        min-height:34px; height:34px; min-width:34px; padding:0 12px;
+        border-radius:999px;
+        border:1px solid rgba(255,224,184,.38);
+        background:rgba(20,12,9,.58);
+        backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+        color:#fff6ea; font-size:12px; font-weight:800;
+        display:inline-flex; align-items:center; justify-content:center; gap:4px;
+        transition:transform .12s ease, background .18s ease, border-color .18s ease;
+      }
+      .nt-hud-btn:active{ transform:translateY(2px); }
+      .nt-hud-btn.icon-only{ width:34px; padding:0; font-size:13.5px; }
+      .nt-hud-btn.muted{ opacity:.68; }
+      .nt-logo-area{
+        position:relative; z-index:10;
+        display:flex; flex-direction:column; align-items:center;
+        padding:8px 16px 0; text-align:center; flex:none;
+      }
+      .nt-logo-wrap{
+        position:relative; width:min(82%, 326px);
+        overflow:hidden; border-radius:12px;
+      }
+      .nt-logo-img{
+        width:100%; height:auto; display:block;
+        filter:drop-shadow(0 6px 16px rgba(18,8,4,.62)) drop-shadow(0 2px 3px rgba(0,0,0,.45));
+      }
+      .nt-logo-sheen{
+        position:absolute; inset:-20% -60%;
+        background:linear-gradient(112deg, transparent 42%, rgba(255,244,214,.36) 50%, transparent 58%);
+        transform:translateX(-70%);
+        animation:ntSheen 6.4s ease-in-out infinite;
+        pointer-events:none;
+      }
+      @keyframes ntSheen{
+        0%,64%{ transform:translateX(-70%); opacity:0; }
+        72%{ opacity:1; }
+        94%,100%{ transform:translateX(70%); opacity:0; }
+      }
+      .nt-sub-line{
+        display:flex; align-items:center; gap:8px; margin-top:4px; max-width:94%;
+      }
+      .nt-sub-line::before, .nt-sub-line::after{
+        content:""; width:18px; height:1px;
+        background:linear-gradient(90deg, transparent, rgba(255,217,168,.85));
+        flex:none;
+      }
+      .nt-sub-line::after{ background:linear-gradient(90deg, rgba(255,217,168,.85), transparent); }
+      .nt-sub{
+        margin:0; font-size:11.5px; font-weight:700; letter-spacing:.06em;
+        color:#fff4e2;
+        text-shadow:0 1px 8px rgba(14,8,6,.9), 0 0 14px rgba(14,8,6,.75);
+        white-space:nowrap;
+      }
+      .nt-cast-stage{
+        position:relative; z-index:6;
+        flex:1 1 auto; min-height:0; width:100%;
+        display:flex; align-items:flex-end; justify-content:center;
+        padding:0 12px 2px;
+      }
+      #titleScreen .title-cast{
+        position:relative; left:auto; right:auto; bottom:auto;
+        width:100%; max-width:560px; height:100%;
+        display:flex; align-items:flex-end; justify-content:center;
+        gap:0; padding:0;
+      }
+      #titleScreen .title-cast figure{
+        position:relative; margin:0 -4px;
+        flex:1 1 20%; min-width:0;
+        height:92%; max-height:348px;
+        display:flex; flex-direction:column; align-items:center; justify-content:flex-end;
+        cursor:pointer; overflow:visible;
+        transition:transform .22s cubic-bezier(.22,.8,.3,1);
+      }
+      /* 自然な身長バランス：主人公≒マスター（キャップ込みで目線・肩揃え） > 栞 > 陽菜 > 紬 */
+      #titleScreen .title-cast figure[data-slot="0"]{ z-index:2; height:95%; }
+      #titleScreen .title-cast figure[data-slot="1"]{ z-index:4; height:89%; }
+      #titleScreen .title-cast figure[data-slot="2"]{ z-index:5; height:88%; }
+      #titleScreen .title-cast figure[data-slot="3"]{ z-index:4; height:83%; }
+      #titleScreen .title-cast figure[data-slot="4"]{ z-index:2; height:94.5%; }
+      @media (hover:hover){
+        #titleScreen .title-cast figure:hover{ transform:translateY(-6px); z-index:8; }
+        #titleScreen .title-cast figure:hover img{
+          filter:drop-shadow(0 0 14px var(--char-glow, rgba(255,217,168,.55))) drop-shadow(0 10px 16px rgba(12,6,4,.65));
+        }
+      }
+      #titleScreen .title-cast figure:active{ transform:translateY(2px); }
+      #titleScreen .title-cast figure:active img{ transform:none; }
+      #titleScreen .title-cast img{
+        height:calc(100% - 26px); width:auto; max-width:none;
+        object-fit:contain; object-position:bottom center; display:block;
+        filter:drop-shadow(0 10px 14px rgba(12,6,4,.62));
+        transition:filter .22s ease; pointer-events:none;
+      }
+      #titleScreen .title-cast figcaption{
+        position:relative; z-index:2;
+        margin-top:-10px; padding:3px 7px 4px;
+        border-radius:8px;
+        background:rgba(20,12,9,.8);
+        backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+        border:1px solid rgba(255,224,186,.32);
+        border-bottom:2.5px solid var(--char-accent, #ffd9a8);
+        color:#fff8ef; text-align:center; line-height:1.15;
+        font-size:10.5px; font-weight:800; white-space:nowrap;
+        box-shadow:0 4px 12px rgba(0,0,0,.42);
+        max-width:96%; overflow:hidden; text-overflow:ellipsis;
+        pointer-events:none;
+      }
+      #titleScreen .title-cast figcaption .role{
+        display:block; font-size:8.5px; font-weight:700;
+        color:var(--char-accent, #ffd9a8); letter-spacing:.03em; margin-top:1px;
+      }
+      .nt-cast-hint{
+        position:relative; z-index:9; text-align:center;
+        font-size:10px; font-weight:700; letter-spacing:.08em;
+        color:rgba(255,228,194,.76); margin:5px 0 7px;
+        text-shadow:0 1px 6px rgba(0,0,0,.9); flex:none;
+      }
+      .nt-dock-wrap{
+        position:relative; z-index:12;
+        padding:0 14px calc(14px + env(safe-area-inset-bottom));
+        width:100%; max-width:440px; margin:0 auto; flex:none;
+      }
+      .nt-dock{
+        background:rgba(24,14,10,.72);
+        backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
+        border:1px solid rgba(255,217,168,.28);
+        border-radius:22px; padding:12px;
+        box-shadow:0 16px 38px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,244,226,.12);
+        display:flex; flex-direction:column; gap:9px;
+      }
+      .nt-name-row{
+        display:flex; align-items:center; gap:8px;
+        background:rgba(255,248,238,.09);
+        border:1px solid rgba(255,217,168,.24);
+        border-radius:13px; padding:5px 10px 5px 7px;
+        transition:border-color .18s ease, background .18s ease;
+      }
+      .nt-name-row:focus-within{
+        border-color:rgba(255,204,138,.78);
+        background:rgba(255,248,238,.14);
+      }
+      .nt-name-pill{
+        flex:none; font-size:10.5px; font-weight:800; letter-spacing:.04em;
+        color:#2b140c;
+        background:linear-gradient(135deg,#ffe2b8,#f0b974);
+        border-radius:8px; padding:5px 8px; line-height:1;
+      }
+      .nt-name-input{
+        flex:1 1 auto; min-width:0; border:none; background:transparent;
+        color:#fffaf2; font-size:16px; font-weight:800; font-family:inherit;
+        padding:5px 4px; outline:none; letter-spacing:.04em;
+      }
+      .nt-name-input::placeholder{ color:rgba(255,232,202,.45); }
+      .nt-name-edit-hint{
+        flex:none; font-size:10.5px; font-weight:700;
+        color:rgba(255,217,168,.62); white-space:nowrap;
+      }
+      #titleScreen .start-btn{
+        position:relative; overflow:hidden; width:100%; min-height:52px;
+        border:1px solid rgba(255,217,168,.48); border-radius:15px;
+        background:linear-gradient(135deg, #ee593b 0%, #cf351d 55%, #ac2311 100%);
+        color:#fffdf9; font-size:18px; font-weight:900; letter-spacing:.1em;
+        padding:12px 20px;
+        display:flex; align-items:center; justify-content:center; gap:10px;
+        box-shadow:0 4px 0 #6e160b, 0 10px 24px rgba(216,64,42,.42), inset 0 1px 0 rgba(255,240,218,.35);
+        transition:transform .12s ease, box-shadow .12s ease, filter .18s ease;
+      }
+      #titleScreen .start-btn:active{
+        transform:translateY(3px);
+        box-shadow:0 1px 0 #6e160b, 0 4px 12px rgba(216,64,42,.35);
+      }
+      #titleScreen .start-btn::after{
+        content:""; position:absolute; top:-20%; left:-45%; width:36%; height:140%;
+        background:linear-gradient(108deg, transparent, rgba(255,250,235,.28), transparent);
+        transform:skewX(-18deg);
+        animation:ntBtnSweep 5s ease-in-out infinite; pointer-events:none;
+      }
+      @keyframes ntBtnSweep{ 0%,70%{ left:-45%; } 100%{ left:135%; } }
+      .nt-play-tri{
+        width:22px; height:22px; border-radius:50%;
+        background:rgba(255,255,255,.18);
+        display:inline-flex; align-items:center; justify-content:center;
+        font-size:10px; padding-left:2px;
+      }
+      .nt-sub-row{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+      #titleScreen .op-view-btn,
+      #titleScreen .ending-count-btn{
+        margin-top:0; min-height:44px; padding:8px 10px;
+        border-radius:13px; border:1px solid rgba(255,217,168,.3);
+        background:rgba(255,248,238,.1); color:#fff6ea;
+        font-size:13px; font-weight:800;
+        display:flex; align-items:center; justify-content:center; gap:6px;
+        box-shadow:0 3px 0 rgba(0,0,0,.34);
+        transition:transform .12s ease, background .18s ease, border-color .18s ease, box-shadow .12s ease;
+        white-space:nowrap;
+      }
+      #titleScreen .op-view-btn:active,
+      #titleScreen .ending-count-btn:active{
+        transform:translateY(2px); box-shadow:0 1px 0 rgba(0,0,0,.34);
+      }
+      #titleScreen .ending-count-btn .ending-count-num{
+        display:inline-flex; align-items:center;
+        padding:2px 7px; border-radius:999px;
+        background:rgba(216,64,42,.36); border:1px solid rgba(255,180,148,.45);
+        color:#ffe3bd; font-size:12px; font-weight:900;
+      }
+      #titleScreen .ending-count-btn.complete{
+        border-color:rgba(246,204,102,.78);
+        background:linear-gradient(135deg, rgba(240,185,72,.26), rgba(196,118,32,.22));
+      }
+      #titleScreen .ending-count-btn.complete .ending-count-num{
+        background:linear-gradient(135deg,#ffd978,#e29b28);
+        color:#2b1506; border-color:#fff2c6;
+      }
+      /* 遊び方モーダル */
+      #helpModal{
+        position:absolute; inset:0; z-index:85;
+        display:none; align-items:center; justify-content:center;
+        background:rgba(10,5,3,.78);
+        backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+        padding:18px;
+      }
+      #helpModal.show{ display:flex; }
+      .help-card{
+        width:min(94%, 390px); max-height:calc(100dvh - 40px); overflow-y:auto;
+        background:linear-gradient(180deg, rgba(36,22,16,.96), rgba(22,13,10,.98));
+        border:1.5px solid rgba(255,217,168,.38); border-radius:20px;
+        padding:18px 16px 16px;
+        box-shadow:0 22px 50px rgba(0,0,0,.65);
+        color:#fff6ea; text-align:left;
+      }
+      .help-card h2{ margin:0 0 4px; font-size:17px; font-weight:900; color:#ffe3bd; }
+      .help-sub{ margin:0 0 12px; font-size:12px; font-weight:700; color:rgba(255,217,168,.72); }
+      .help-list{ margin:0 0 14px; padding:0; list-style:none; display:flex; flex-direction:column; gap:8px; }
+      .help-list li{
+        background:rgba(255,248,238,.07); border:1px solid rgba(255,217,168,.18);
+        border-radius:12px; padding:9px 11px; font-size:12.5px; line-height:1.65; color:#fff4e6;
+      }
+      .help-list strong{ color:#ffd9a8; display:block; font-size:12px; margin-bottom:2px; }
+      .help-close{
+        width:100%; min-height:44px; border:none; border-radius:12px;
+        background:linear-gradient(135deg,#e85236,#b82918); color:#fff;
+        font-size:15px; font-weight:900; box-shadow:0 3px 0 #6e160b;
+      }
+      .help-close:active{ transform:translateY(2px); }
+      /* コンパクト画面（iPhone SE等）でもスクロールなしで美しく収める */
+      @media (max-height:700px){
+        .nt-logo-wrap{ width:min(74%, 268px); }
+        .nt-sub{ font-size:10.5px; }
+        .nt-cast-hint{ margin:3px 0 4px; font-size:9.5px; }
+        .nt-dock{ padding:10px; gap:7px; border-radius:18px; }
+        #titleScreen .start-btn{ min-height:46px; font-size:16.5px; }
+        #titleScreen .op-view-btn, #titleScreen .ending-count-btn{ min-height:40px; font-size:12.5px; }
+      }
+      @media (prefers-reduced-motion: reduce){
+        .nt-bg-img, .nt-logo-sheen, #titleScreen .start-btn::after, .nt-badge-dot{ animation:none !important; }
+      }
     </style>
   </head>
   <body>
@@ -1588,50 +1920,105 @@
         </div>
       </div>
 
-      <!-- タイトル画面 -->
-      <section class="screen show" id="titleScreen">
-        <div class="title-stage">
-          <img class="title-photo" src="assets/top-shop.jpg?v=20261111e" alt="赤いコンテナのピザ屋「あかいろピザ」の外観イラスト" />
-          <div class="title-scrim-top"></div>
-          <div class="title-scrim-bottom"></div>
-          <div class="title-head">
-            <h1 class="game-title">ピザ屋バイトと<br />3人の常連さん</h1>
-            <p class="game-sub">〜 赤いコンテナのお店で始まる、短編ラブストーリー 〜</p>
+      <!-- タイトル画面（スタイリッシュ版 v9：時間帯自動変化＋全面キービジュアル＋ガラスドック） -->
+      <section class="screen show" id="titleScreen" data-mood="day">
+        <div class="nt-bg-wrap" aria-hidden="true">
+          <img class="nt-bg-img active" id="titleBgDay" src="assets/top-shop.jpg?v=20261111e" alt="" />
+          <img class="nt-bg-img" id="titleBgEvening" src="assets/scene-evening.jpg?v=20261111e" alt="" />
+          <img class="nt-bg-img" id="titleBgNight" src="assets/scene-night.jpg?v=20261111e" alt="" />
+        </div>
+        <div class="nt-warm-flare" aria-hidden="true"></div>
+        <div class="nt-scrim-top" aria-hidden="true"></div>
+        <canvas id="titleParticleCanvas" aria-hidden="true"></canvas>
+        <div class="nt-scrim-bottom" aria-hidden="true"></div>
+
+        <!-- 上部ミニマルHUD -->
+        <div class="nt-hud">
+          <button class="nt-badge" id="titleMoodBadge" type="button" aria-label="背景の時間帯を切り替える">
+            <i class="nt-badge-dot"></i><span id="titleMoodText">DAY</span> · FULL VOICE
+          </button>
+          <div class="nt-hud-actions">
+            <button class="nt-hud-btn" id="titleSoundBtn" type="button" aria-label="音のON/OFF切替">♪ 音 ON</button>
+            <button class="nt-hud-btn icon-only" id="titleHelpBtn" type="button" aria-label="遊び方を見る">？</button>
           </div>
+        </div>
+
+        <!-- 公式透過ロゴロックアップ -->
+        <div class="nt-logo-area">
+          <h1 style="margin:0;width:100%;display:flex;justify-content:center;">
+            <span class="nt-logo-wrap">
+              <img class="nt-logo-img" src="assets/op-logo.png?v=20261213v2" alt="ピザ屋バイトと3人の常連さん" />
+              <span class="nt-logo-sheen" aria-hidden="true"></span>
+            </span>
+          </h1>
+          <div class="nt-sub-line">
+            <p class="nt-sub">赤いコンテナのお店で始まる、短編ラブストーリー</p>
+          </div>
+        </div>
+
+        <!-- 5人キャスト・バランス配置ステージ -->
+        <div class="nt-cast-stage">
           <div class="title-cast">
-            <figure data-sheet="hero" role="button" tabindex="0" aria-label="主人公のキャラクターシートを見る">
+            <figure data-slot="0" data-sheet="hero" role="button" tabindex="0" style="--char-accent:#ea5a3e;--char-glow:rgba(234,90,62,.58);" aria-label="主人公のキャラクターシートを見る">
               <img src="assets/hero-body.png?v=20261111e" alt="主人公の全身イラスト" />
-              <figcaption id="heroCaption"><span id="heroNameLabel">あなた</span><span class="role">（主人公）</span></figcaption>
+              <figcaption id="heroCaption"><span id="heroNameLabel">ハルト</span><span class="role">主人公</span></figcaption>
             </figure>
-            <figure data-sheet="shiori" role="button" tabindex="0" aria-label="朝倉栞のキャラクターシートを見る">
+            <figure data-slot="1" data-sheet="shiori" role="button" tabindex="0" style="--char-accent:#9db96c;--char-glow:rgba(157,185,108,.6);" aria-label="朝倉栞のキャラクターシートを見る">
               <img src="assets/shiori-body.png?v=20261111e" alt="朝倉栞の全身イラスト" />
-              <figcaption>朝倉 栞<span class="role">（先輩）</span></figcaption>
+              <figcaption>朝倉 栞<span class="role">先輩</span></figcaption>
             </figure>
-            <figure data-sheet="hina" role="button" tabindex="0" aria-label="小日向陽菜のキャラクターシートを見る">
+            <figure data-slot="2" data-sheet="hina" role="button" tabindex="0" style="--char-accent:#f2ad36;--char-glow:rgba(242,173,54,.62);" aria-label="小日向陽菜のキャラクターシートを見る">
               <img src="assets/hina-body.png?v=20261111e" alt="小日向陽菜の全身イラスト" />
-              <figcaption>小日向 陽菜<span class="role">（同級生）</span></figcaption>
+              <figcaption>小日向 陽菜<span class="role">同級生</span></figcaption>
             </figure>
-            <figure data-sheet="tsumugi" role="button" tabindex="0" aria-label="白瀬紬のキャラクターシートを見る">
+            <figure data-slot="3" data-sheet="tsumugi" role="button" tabindex="0" style="--char-accent:#83a2db;--char-glow:rgba(131,162,219,.62);" aria-label="白瀬紬のキャラクターシートを見る">
               <img src="assets/tsumugi-body.png?v=20261111e" alt="白瀬紬の全身イラスト" />
-              <figcaption>白瀬 紬<span class="role">（後輩）</span></figcaption>
+              <figcaption>白瀬 紬<span class="role">後輩</span></figcaption>
             </figure>
-            <figure data-sheet="master" role="button" tabindex="0" aria-label="マスターのキャラクターシートを見る">
+            <figure data-slot="4" data-sheet="master" role="button" tabindex="0" style="--char-accent:#df8144;--char-glow:rgba(223,129,68,.58);" aria-label="マスターのキャラクターシートを見る">
               <img src="assets/master-body.png?v=20261111e" alt="店主マスターの全身イラスト" />
-              <figcaption>マスター<span class="role">（店主）</span></figcaption>
+              <figcaption>マスター<span class="role">店主</span></figcaption>
             </figure>
           </div>
         </div>
-        <div class="title-panel">
-          <div class="name-box">
-            <label for="nameInput">主人公の名前（バイトの青年）</label>
-            <input id="nameInput" type="text" value="ハルト" maxlength="8" autocomplete="off" aria-label="主人公の名前" />
+        <p class="nt-cast-hint">TAP CHARACTER FOR PROFILE</p>
+
+        <!-- 下部フロストガラス・コマンドドック -->
+        <div class="nt-dock-wrap">
+          <div class="nt-dock">
+            <label class="nt-name-row" for="nameInput">
+              <span class="nt-name-pill">主人公名</span>
+              <input class="nt-name-input" id="nameInput" type="text" value="ハルト" maxlength="8" autocomplete="off" aria-label="主人公の名前" placeholder="名前を入力" />
+              <span class="nt-name-edit-hint">✎ 変更可</span>
+            </label>
+            <button class="start-btn" id="startBtn" type="button">
+              <span class="nt-play-tri" aria-hidden="true">▶</span>
+              <span>バイトをはじめる</span>
+            </button>
+            <div class="nt-sub-row">
+              <button class="op-view-btn" id="opViewBtn" type="button">♪ OPを見る</button>
+              <button class="ending-count-btn" id="endingListBtn" type="button" aria-label="エンディング一覧を開く">
+                <span>★ 結末</span><span class="ending-count-num" id="endingCountText">0/9</span>
+              </button>
+            </div>
           </div>
-          <button class="start-btn" id="startBtn" type="button">バイトをはじめる</button>
-          <button class="op-view-btn" id="opViewBtn" type="button">♪ オープニングを見る</button>
-          <button class="ending-count-btn" id="endingListBtn" type="button" aria-label="エンディング一覧を開く">エンディング達成 <span class="ending-count-num" id="endingCountText">0/9</span><span class="ending-count-arrow">一覧 ›</span></button>
-          <p class="title-note">画面タップで会話が進みます。所要時間は5〜10分ほど。<br />選択肢で3人の好感度が変わり、結末が分岐します。<br />上のキャラ（立ち絵・名前）をタップすると、キャラクターシートが見られます。</p>
         </div>
       </section>
+
+      <!-- 遊び方モーダル（タイトル右上の「？」から開く） -->
+      <div id="helpModal" role="dialog" aria-label="遊び方">
+        <div class="help-card">
+          <h2>遊び方・ゲーム案内</h2>
+          <p class="help-sub">ピザ屋バイトと3人の常連さん</p>
+          <ul class="help-list">
+            <li><strong>進め方と所要時間</strong>画面タップで会話が進みます。1プレイの所要時間は5〜10分ほどです。</li>
+            <li><strong>好感度とマルチエンディング</strong>選択肢で3人の好感度が変わり、一筋MAXや隠しを含む全9種類の結末へ分岐します。</li>
+            <li><strong>キャラクターシート</strong>タイトル画面で5人の立ち絵・名前をタップすると、公式キャラクターシートが見られます。</li>
+            <li><strong>フルボイス＆全9曲BGM</strong>デフォルト名「ハルト」のまま遊ぶと名前呼びボイス、別名に変更しても自然な言い換えボイスで楽しめます。タイトル画面は端末の時刻に合わせて昼・夕・夜が変化します。</li>
+          </ul>
+          <button class="help-close" id="helpClose" type="button">閉じる</button>
+        </div>
+      </div>
 
       <!-- オープニング画面（スタイリッシュOP v5・コード演出強化版／音源は assets/op-song.mp3・68.6秒） -->
       <section class="screen" id="opScreen" aria-label="オープニング">
@@ -2371,7 +2758,7 @@
       /* ================= 音（全9曲オリジナルMP3 BGM ＋ WebAudio効果音・フォールバック） ================= */
       /* 本番BGMは assets/bgm/*.mp3 の全9曲（クロスフェード・ボイス自動ダッキング対応）。
          MP3が読み込めない環境やOPフォールバック時は、従来のWebAudio合成ループへ自動切替する。 */
-      var BGM_VER = "20261214v8b";
+      var BGM_VER = "20261214v8";
       var BGM_FILES = {
         title:     { file:"bgm_daily",     vol:0.34, synth:"title"   },
         daily:     { file:"bgm_daily",     vol:0.42, synth:"daily"   },
@@ -3614,6 +4001,7 @@
         if($("endingModal").classList.contains("show")) return;
         if($("sheetModal").classList.contains("show")) return;
         if($("completeModal").classList.contains("show")) return;
+        if($("helpModal") && $("helpModal").classList.contains("show")) return;
         if(typing){
           if(typeTimer) clearInterval(typeTimer);
           typing = false; textEl.textContent = fullText; return;
@@ -3672,6 +4060,8 @@
         var total = ENDING_CATALOG.length;
         var t = $("endingCountText");
         if(t) t.textContent = n + "/" + total;
+        var eb = $("endingListBtn");
+        if(eb) eb.classList.toggle("complete", n >= total);
         return n;
       }
       function renderEndingList(){
@@ -4222,6 +4612,8 @@
         var t = AudioSys.on ? "♪ 音 ON" : "♪ 音 OFF";
         $("soundBtn").textContent = t;
         $("opSoundBtn").textContent = t;
+        var tb = $("titleSoundBtn");
+        if(tb){ tb.textContent = t; tb.classList.toggle("muted", !AudioSys.on); }
       }
       function toggleSound(){
         AudioSys.resume();
@@ -4415,6 +4807,7 @@
           if(AudioSys.on){ AudioSys.startMusic(); } else { AudioSys.stopMusic(); }
         } else {
           $("titleScreen").classList.add("show");
+          refreshTitleMood(); startTitleParticles();
           if(wasFallback){ AudioSys.setTrack("title"); }
           else { AudioSys.currentTrack = "title"; AudioSys.syncTrack(); }
           if(AudioSys.on){ AudioSys.startMusic(); } else { AudioSys.stopMusic(); }
@@ -4432,9 +4825,146 @@
         if(e.key === "Escape" && opActive){ endOpening(); }
       });
 
+      /* ---------- タイトル画面：端末時刻による昼・夕・夜自動切替＆HUD＆パーティクル ---------- */
+      var titleMoodOverride = null;
+      var titleCurrentMood = "day";
+      var titleParticles = [], titleParticleRaf = null;
+      function detectClockMood(){
+        var h = new Date().getHours();
+        if(h >= 5 && h < 16) return "day";
+        if(h >= 16 && h < 19) return "evening";
+        return "night";
+      }
+      function refreshTitleMood(){
+        var mood = titleMoodOverride || detectClockMood();
+        titleCurrentMood = mood;
+        var ts = $("titleScreen");
+        if(ts) ts.setAttribute("data-mood", mood);
+        var bd = $("titleBgDay"), be = $("titleBgEvening"), bn = $("titleBgNight");
+        if(bd) bd.classList.toggle("active", mood === "day");
+        if(be) be.classList.toggle("active", mood === "evening");
+        if(bn) bn.classList.toggle("active", mood === "night");
+        var lbl = $("titleMoodText");
+        if(lbl){
+          var names = { day:"DAY", evening:"EVENING", night:"NIGHT" };
+          lbl.textContent = names[mood] || "DAY";
+        }
+      }
+      function resizeTitleParticles(){
+        var cv = $("titleParticleCanvas");
+        if(!cv) return;
+        var r = cv.getBoundingClientRect();
+        var dpr = Math.min(window.devicePixelRatio || 1, 2);
+        cv.width = Math.max(1, Math.floor(r.width * dpr));
+        cv.height = Math.max(1, Math.floor(r.height * dpr));
+      }
+      function seedTitleParticles(){
+        titleParticles = [];
+        for(var i = 0; i < 22; i++){
+          titleParticles.push({
+            x: Math.random(), y: Math.random(),
+            r: 2 + Math.random() * 5.5,
+            vy: -(0.00032 + Math.random() * 0.00062),
+            vx: (Math.random() - 0.5) * 0.00024,
+            phase: Math.random() * Math.PI * 2,
+            alpha: 0.16 + Math.random() * 0.34
+          });
+        }
+      }
+      function tickTitleParticles(now){
+        var ts = $("titleScreen");
+        if(opReducedMotion || !ts || !ts.classList.contains("show")){
+          titleParticleRaf = null;
+          return;
+        }
+        var cv = $("titleParticleCanvas");
+        var ctx = cv ? cv.getContext("2d") : null;
+        if(ctx){
+          if(cv.width < 2 || cv.height < 2) resizeTitleParticles();
+          var w = cv.width, h = cv.height;
+          ctx.clearRect(0, 0, w, h);
+          var t = (now || performance.now()) * 0.001;
+          for(var i = 0; i < titleParticles.length; i++){
+            var p = titleParticles[i];
+            p.y += p.vy;
+            p.x += p.vx + Math.sin(t * 0.9 + p.phase) * 0.00018;
+            if(p.y < -0.05){ p.y = 1.05; p.x = Math.random(); }
+            if(p.x < -0.05) p.x = 1.05;
+            if(p.x > 1.05) p.x = -0.05;
+            var px = p.x * w, py = p.y * h;
+            var rad = p.r * (w / 390);
+            var a = p.alpha * (0.55 + 0.45 * Math.sin(t * 1.8 + p.phase));
+            var c0 = titleCurrentMood === "night" ? "rgba(255,232,178," : (titleCurrentMood === "evening" ? "rgba(255,204,132," : "rgba(255,250,226,");
+            var c1 = titleCurrentMood === "night" ? "rgba(255,190,110,0)" : (titleCurrentMood === "evening" ? "rgba(255,126,72,0)" : "rgba(255,222,158,0)");
+            var g = ctx.createRadialGradient(px, py, 0, px, py, rad * 2.6);
+            g.addColorStop(0, c0 + a.toFixed(3) + ")");
+            g.addColorStop(1, c1);
+            ctx.fillStyle = g;
+            ctx.beginPath(); ctx.arc(px, py, rad * 2.6, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+        titleParticleRaf = requestAnimationFrame(tickTitleParticles);
+      }
+      function startTitleParticles(){
+        if(opReducedMotion) return;
+        resizeTitleParticles();
+        if(!titleParticles.length) seedTitleParticles();
+        if(!titleParticleRaf) titleParticleRaf = requestAnimationFrame(tickTitleParticles);
+      }
+      window.addEventListener("resize", function(){
+        if($("titleScreen").classList.contains("show")) resizeTitleParticles();
+      });
+      refreshTitleMood();
+      startTitleParticles();
+      setInterval(function(){
+        if(!titleMoodOverride && $("titleScreen").classList.contains("show")){ refreshTitleMood(); }
+      }, 300000);
+
+      $("titleMoodBadge").addEventListener("click", function(e){
+        e.stopPropagation();
+        AudioSys.resume();
+        AudioSys.setTrack("title");
+        if(AudioSys.on) AudioSys.startMusic();
+        var order = [null, "day", "evening", "night"];
+        var cur = titleMoodOverride ? titleMoodOverride : null;
+        var next = order[(order.indexOf(cur) + 1) % order.length];
+        if(next === detectClockMood() && cur === null){
+          next = order[(order.indexOf(next) + 1) % order.length];
+        }
+        titleMoodOverride = next;
+        refreshTitleMood();
+        AudioSys.blip();
+      });
+      $("titleSoundBtn").addEventListener("click", function(e){
+        e.stopPropagation();
+        toggleSound();
+      });
+      $("titleHelpBtn").addEventListener("click", function(e){
+        e.stopPropagation();
+        AudioSys.resume();
+        AudioSys.setTrack("title");
+        if(AudioSys.on) AudioSys.startMusic();
+        $("helpModal").classList.add("show");
+      });
+      $("helpClose").addEventListener("click", function(e){
+        e.stopPropagation();
+        $("helpModal").classList.remove("show");
+      });
+      $("helpModal").addEventListener("click", function(e){
+        if(e.target === this){ $("helpModal").classList.remove("show"); }
+      });
+      document.addEventListener("keydown", function(e){
+        if(e.key === "Escape" && $("helpModal").classList.contains("show")){ $("helpModal").classList.remove("show"); }
+      });
+      $("nameInput").addEventListener("focus", function(){
+        AudioSys.resume();
+        AudioSys.setTrack("title");
+        if(AudioSys.on) AudioSys.startMusic();
+      });
+
       /* タイトル画面での最初のタップで、タイトル用BGMを開始する */
       $("titleScreen").addEventListener("click", function(e){
-        if(e.target.closest("#startBtn") || e.target.closest("#opViewBtn")) return;
+        if(e.target.closest("#startBtn") || e.target.closest("#opViewBtn") || e.target.closest("#titleSoundBtn")) return;
         AudioSys.resume();
         AudioSys.setTrack("title");
         if(AudioSys.on) AudioSys.startMusic();
@@ -4473,6 +5003,7 @@
         $("topBar").classList.remove("show");
         setChar(null); setBg("exterior");
         $("titleScreen").classList.add("show");
+        refreshTitleMood(); startTitleParticles();
         AudioSys.resume();
         AudioSys.setTrack("title");
         if(AudioSys.on) AudioSys.startMusic();
