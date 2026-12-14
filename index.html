@@ -4,7 +4,19 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
     <meta name="color-scheme" content="light" />
-    <link rel="icon" href="data:," />
+    <meta name="description" content="赤いコンテナのピザ屋「あかいろピザ」で始まる、3人の常連さんとの短編ラブストーリー。フルボイス＆全9曲オリジナルBGM・マルチエンディング全9種。" />
+    <meta name="theme-color" content="#140a07" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="ピザ屋バイトと3人の常連さん" />
+    <meta property="og:title" content="ピザ屋バイトと3人の常連さん｜フルボイス短編恋愛ノベル" />
+    <meta property="og:description" content="赤いコンテナのピザ屋で始まる、3人の常連さんとの短編ラブストーリー。フルボイス・全9曲BGM・全9エンディング。" />
+    <meta property="og:url" content="https://lebelierora.github.io/pizza-renai/" />
+    <meta property="og:image" content="https://lebelierora.github.io/pizza-renai/assets/ogp.jpg?v=20261214v10" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="ピザ屋バイトと3人の常連さん｜フルボイス短編恋愛ノベル" />
+    <meta name="twitter:description" content="赤いコンテナのピザ屋で始まる、3人の常連さんとの短編ラブストーリー。フルボイス・全9曲BGM・全9エンディング。" />
+    <meta name="twitter:image" content="https://lebelierora.github.io/pizza-renai/assets/ogp.jpg?v=20261214v10" />
+    <link rel="icon" href="apple-touch-icon.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
     <meta name="apple-mobile-web-app-title" content="ピザ屋バイト" />
     <meta name="mobile-web-app-capable" content="yes" />
@@ -1872,6 +1884,372 @@
       @media (prefers-reduced-motion: reduce){
         .nt-bg-img, .nt-logo-sheen, #titleScreen .start-btn::after, .nt-badge-dot{ animation:none !important; }
       }
+
+      /* ---------- v10 本編UI・モーダル・ノベルQoL・エンディング総仕上げ ---------- */
+      /* 1) 立ち絵をセリフ枠の裏へ自然に収め、水平の浮き切れを解消 */
+      #charLayer.sprite-mode{
+        padding-bottom:calc(124px + env(safe-area-inset-bottom));
+      }
+      #charFigure.sprite img{
+        -webkit-mask-image:linear-gradient(180deg, #000 0%, #000 88%, rgba(0,0,0,0) 100%);
+        mask-image:linear-gradient(180deg, #000 0%, #000 88%, rgba(0,0,0,0) 100%);
+      }
+      @media (max-height:520px){
+        #charLayer.sprite-mode{ padding-bottom:102px; }
+      }
+
+      /* 2) 上部HUDバー：左（タイトルへ戻る・ログ）＋右（AUTO・早送り・好感度・声・音） */
+      #topBar{
+        position:absolute;
+        top:calc(8px + env(safe-area-inset-top));
+        left:8px; right:8px;
+        display:none; align-items:center; justify-content:space-between;
+        gap:6px; z-index:30; pointer-events:none;
+      }
+      #topBar.show{ display:flex; }
+      .tb-group{
+        display:flex; align-items:center; gap:5px; pointer-events:auto;
+      }
+      #topBar .top-btn{
+        border:1.5px solid rgba(255,224,184,.42);
+        background:rgba(20,12,9,.66);
+        backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+        color:#fff6ea; font-size:12.5px; font-weight:800;
+        border-radius:999px; padding:0 11px; min-height:34px; height:34px;
+        display:inline-flex; align-items:center; justify-content:center; gap:4px;
+        white-space:nowrap;
+        box-shadow:0 3px 10px rgba(0,0,0,.28);
+        transition:transform .12s ease, background .18s ease, border-color .18s ease, opacity .18s ease;
+      }
+      #topBar .top-btn:active{ transform:translateY(2px); }
+      #topBar .top-btn.icon-pill{ min-width:34px; padding:0 9px; }
+      #topBar .top-btn.active-mode{
+        background:linear-gradient(180deg, #ea5a3e 0%, #c83d24 100%);
+        border-color:rgba(255,232,196,.85);
+        color:#fff;
+        box-shadow:0 0 0 2px rgba(255,140,104,.28), 0 4px 12px rgba(0,0,0,.35);
+      }
+      #topBar .top-btn.off{ opacity:.64; }
+      .tb-lbl-full{ display:inline; }
+      @media (max-width:479px){
+        #topBar{ left:6px; right:6px; }
+        .tb-group{ gap:4px; }
+        #topBar .top-btn{ font-size:11.5px; padding:0 8px; min-height:33px; height:33px; }
+        #topBar .top-btn.icon-pill{ min-width:33px; padding:0 7px; }
+        .tb-lbl-full{ display:none; }
+      }
+
+      /* 3) セリフ枠＋話者カラー分け＋ナレーション時は空プレート非表示 */
+      #dialog{
+        background:rgba(22,13,9,.88);
+        backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+        border:1.5px solid rgba(255,217,168,.48);
+        box-shadow:0 12px 30px rgba(0,0,0,.46);
+      }
+      #dialog.is-narration{ padding-top:18px; }
+      #speaker{
+        border:1.5px solid rgba(255,224,184,.78);
+        box-shadow:0 4px 12px rgba(0,0,0,.35);
+        transition:background .18s ease, border-color .18s ease;
+      }
+      #speaker.narration{ display:none !important; }
+      #speaker.sp-shiori{ background:#556f36; border-color:#c6df9b; }
+      #speaker.sp-hina{ background:#c77916; border-color:#ffe09c; }
+      #speaker.sp-tsumugi{ background:#3f5f99; border-color:#b2cbf8; }
+      #speaker.sp-master{ background:#b05422; border-color:#f6ba8a; }
+      #speaker.sp-hero{ background:#c8442c; border-color:#ffb6a3; }
+
+      /* 4) 選択肢：キャラの顔を隠さない上部寄り配置＋ダークすりガラス＋均等折り返し */
+      #choiceLayer{
+        justify-content:flex-start;
+        padding:clamp(64px, 11.5dvh, 112px) 16px 20px;
+        gap:10px;
+        background:linear-gradient(180deg, rgba(16,9,6,.62) 0%, rgba(16,9,6,.26) 48%, rgba(16,9,6,0) 76%);
+      }
+      .choice-btn{
+        width:min(94%, 470px);
+        background:rgba(22,13,9,.88);
+        backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
+        border:1.5px solid rgba(255,217,168,.58);
+        border-left:4px solid #e65438;
+        color:#fff7ec;
+        font-size:15px; font-weight:700; line-height:1.48;
+        border-radius:14px; padding:12px 16px;
+        text-wrap:balance;
+        box-shadow:0 4px 0 rgba(120,34,18,.88), 0 10px 24px rgba(0,0,0,.42);
+        transition:transform .12s ease, box-shadow .12s ease, background .18s ease, border-color .18s ease;
+      }
+      .choice-btn:hover{
+        background:rgba(36,20,14,.94);
+        border-color:rgba(255,232,196,.85);
+      }
+      .choice-btn:active{
+        transform:translateY(3px);
+        box-shadow:0 1px 0 rgba(120,34,18,.88), 0 4px 12px rgba(0,0,0,.36);
+      }
+      @media (max-height:700px){
+        #choiceLayer{ padding-top:54px; gap:8px; }
+        .choice-btn{ font-size:14px; padding:10px 14px; }
+      }
+
+      /* 5) 好感度ポップ：赤い窯の上でもくっきり映えるすりガラスピル */
+      .aff-pop{
+        top:22%;
+        background:rgba(24,13,10,.9);
+        backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+        border:1.5px solid rgba(255,152,174,.82);
+        border-radius:999px;
+        padding:7px 20px;
+        font-size:19px; font-weight:900; letter-spacing:.04em;
+        color:#ff9db4;
+        text-shadow:0 1px 6px rgba(0,0,0,.45);
+        box-shadow:0 8px 24px rgba(0,0,0,.45);
+      }
+      .aff-pop.down{
+        border-color:rgba(170,185,205,.65);
+        color:#b8c7dc;
+      }
+
+      /* 6) ステータス／エンディング一覧／ログ／確認モーダルをダークすりガラス＆固定ヘッダーに統一 */
+      #statusModal, #endingModal, #logModal, #confirmTitleModal{
+        position:absolute; inset:0;
+        display:none; align-items:center; justify-content:center;
+        background:rgba(10,6,4,.76);
+        backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
+        padding:16px;
+      }
+      #statusModal{ z-index:55; }
+      #logModal{ z-index:58; }
+      #confirmTitleModal{ z-index:65; }
+      #endingModal{ z-index:80; }
+      #statusModal.show, #endingModal.show, #logModal.show, #confirmTitleModal.show{ display:flex; }
+
+      .status-card, .ending-modal-card, .v10-modal-card{
+        display:flex; flex-direction:column;
+        background:rgba(26,16,12,.95);
+        border:1.5px solid rgba(255,217,168,.42);
+        border-radius:18px;
+        padding:0;
+        width:min(94%, 440px);
+        max-height:calc(100dvh - 32px);
+        overflow:hidden;
+        box-shadow:0 20px 48px rgba(0,0,0,.62);
+        color:#fff6ea;
+        text-align:left;
+      }
+      .v10-modal-head{
+        flex:none;
+        display:flex; align-items:center; justify-content:space-between; gap:10px;
+        padding:14px 16px 12px;
+        border-bottom:1px solid rgba(255,217,168,.18);
+        background:rgba(34,21,15,.85);
+      }
+      .v10-modal-head h2{
+        margin:0; font-size:17px; font-weight:900; color:#ffe6bf; letter-spacing:.03em;
+      }
+      .v10-modal-sub{
+        margin:2px 0 0; font-size:12px; font-weight:700; color:rgba(255,232,202,.72);
+      }
+      .v10-x-btn{
+        flex:none; width:34px; height:34px; min-height:34px; padding:0;
+        border-radius:999px;
+        border:1px solid rgba(255,217,168,.38);
+        background:rgba(255,244,230,.08);
+        color:#fff6ea; font-size:15px; font-weight:800;
+        display:inline-flex; align-items:center; justify-content:center;
+      }
+      .v10-x-btn:active{ transform:translateY(1px); }
+      .v10-modal-body{
+        flex:1 1 auto; overflow-y:auto; -webkit-overflow-scrolling:touch;
+        padding:14px 16px;
+      }
+      .v10-modal-foot{
+        flex:none;
+        padding:10px 16px 14px;
+        border-top:1px solid rgba(255,217,168,.16);
+        background:rgba(22,13,9,.82);
+      }
+      .status-close{
+        margin-top:0; width:100%;
+        background:linear-gradient(180deg, #ea5a3e 0%, #c83d24 100%);
+        color:#fff; border:1px solid rgba(255,220,190,.35);
+        border-radius:12px; font-size:15px; font-weight:800; padding:10px;
+        box-shadow:0 3px 0 #7f2213;
+      }
+      .status-close:active{ transform:translateY(2px); box-shadow:0 1px 0 #7f2213; }
+
+      /* ステータス内要素（ダークテーマ最適化） */
+      .status-hero{
+        border-bottom:1px solid rgba(255,217,168,.18);
+        padding:4px 0 12px; margin-bottom:6px; gap:10px;
+      }
+      .status-hero.master-sec{
+        border-bottom:none; border-top:1px solid rgba(255,217,168,.18);
+        margin-top:8px; padding-top:12px; margin-bottom:0; padding-bottom:2px;
+      }
+      .status-hero .status-thumb{ height:104px; margin-right:4px; }
+      .status-thumb{ height:74px; margin-right:10px; }
+      .status-hero-name{ color:#fff7ec; font-size:15.5px; }
+      .status-hero-name .role{ color:#ffbf8a; font-size:11.5px; }
+      .status-hero-prof{ color:rgba(255,241,224,.82); font-size:12.5px; line-height:1.68; }
+      .status-row{
+        border-bottom:1px dashed rgba(255,217,168,.2);
+        color:#fff7ec; font-size:15.5px; padding:7px 0;
+      }
+      .hearts{ color:#ff6b8b; letter-spacing:2px; font-size:16.5px; }
+      .hearts .off{ color:rgba(255,230,206,.22); }
+
+      /* エンディング一覧カード（潰れないレイアウト＋ヒント表示） */
+      .ending-item{
+        display:flex; align-items:center; gap:12px;
+        border:1px solid rgba(255,217,168,.26);
+        border-radius:13px;
+        background:rgba(255,244,230,.07);
+        padding:10px 12px; margin-bottom:9px;
+      }
+      .ending-item.locked{
+        background:rgba(255,244,230,.03);
+        border-style:dashed;
+        border-color:rgba(255,217,168,.18);
+      }
+      .ending-item.complete{
+        border-color:rgba(255,212,112,.68);
+        background:linear-gradient(135deg, rgba(255,204,92,.18), rgba(234,90,62,.14));
+      }
+      .ending-thumb{
+        width:56px; height:56px; border-radius:9px;
+        border:1.5px solid rgba(255,217,168,.45);
+        background:rgba(16,9,6,.5);
+      }
+      .ending-item-main{ flex:1 1 auto; min-width:0; }
+      .ending-item-name{
+        font-size:13.8px; font-weight:800; line-height:1.42; color:#fff7ec;
+        word-break:normal; overflow-wrap:anywhere;
+      }
+      .ending-item.locked .ending-item-name{ color:rgba(255,232,202,.52); letter-spacing:.14em; }
+      .ending-item-meta{
+        display:flex; align-items:center; justify-content:space-between; gap:8px;
+        margin-top:6px; flex-wrap:wrap;
+      }
+      .ending-item-date{
+        font-size:11.5px; font-weight:700; color:rgba(255,220,180,.72); margin-top:0;
+      }
+      .ending-item.locked .ending-item-hint{
+        font-size:11.5px; line-height:1.5; color:rgba(255,222,184,.68); margin-top:3px;
+      }
+      .ending-card-btn{
+        flex:none;
+        background:rgba(234,90,62,.22); color:#ffe4c2;
+        border:1px solid rgba(255,180,140,.58); border-radius:999px;
+        font-size:11.8px; font-weight:800; padding:5px 12px; min-height:30px;
+        white-space:nowrap;
+      }
+      .ending-card-btn:active{ transform:translateY(1px); }
+      .ending-modal-note{
+        margin:6px 0 2px; font-size:11.5px; line-height:1.6; color:rgba(255,226,194,.68);
+      }
+      .complete-card{
+        background:rgba(26,16,12,.96);
+        border:2px solid #f0be59;
+      }
+
+      /* バックログモーダル */
+      .log-empty{
+        text-align:center; color:rgba(255,230,202,.6); padding:28px 10px; font-size:13.5px;
+      }
+      .log-entry{
+        padding:10px 12px; border-radius:12px;
+        background:rgba(255,244,230,.05);
+        border:1px solid rgba(255,217,168,.14);
+        margin-bottom:8px;
+      }
+      .log-entry-head{
+        display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:4px;
+      }
+      .log-sp{
+        display:inline-block; font-size:11.5px; font-weight:800;
+        padding:2px 9px; border-radius:999px; color:#fff;
+        background:rgba(255,244,230,.14);
+      }
+      .log-sp.sp-shiori{ background:#556f36; }
+      .log-sp.sp-hina{ background:#c77916; }
+      .log-sp.sp-tsumugi{ background:#3f5f99; }
+      .log-sp.sp-master{ background:#b05422; }
+      .log-sp.sp-hero{ background:#c8442c; }
+      .log-sp.sp-narration{ background:rgba(255,244,230,.12); color:rgba(255,232,202,.7); }
+      .log-play-btn{
+        border:1px solid rgba(255,217,168,.45);
+        background:rgba(234,90,62,.24); color:#ffe8c4;
+        border-radius:999px; font-size:11px; font-weight:800;
+        padding:3px 10px; min-height:26px;
+      }
+      .log-play-btn:active{ transform:translateY(1px); }
+      .log-tx{ font-size:13.8px; line-height:1.65; color:#fff6ea; white-space:pre-wrap; }
+
+      /* タイトル帰還確認モーダル */
+      .confirm-card{ width:min(90%, 340px); }
+      .confirm-msg{
+        font-size:13.8px; line-height:1.7; color:rgba(255,242,226,.88); margin:0 0 14px;
+      }
+      .confirm-actions{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+      .confirm-cancel{
+        border-radius:11px; padding:10px; font-size:14px; font-weight:800;
+        border:1px solid rgba(255,217,168,.35);
+        background:rgba(255,244,230,.08); color:#fff6ea;
+      }
+      .confirm-ok{
+        border-radius:11px; padding:10px; font-size:14px; font-weight:800;
+        border:1px solid rgba(255,220,190,.4);
+        background:linear-gradient(180deg, #ea5a3e 0%, #c83d24 100%);
+        color:#fff; box-shadow:0 3px 0 #7f2213;
+      }
+
+      /* 7) エンディング画面：CG枠の左右紫余白を解消＋シェアボタン＋コピー通知 */
+      #endCard{
+        width:auto;
+        max-width:min(88vw, 420px);
+        max-height:35dvh;
+        height:auto;
+        object-fit:contain;
+      }
+      .end-btns{ gap:9px; max-width:440px; }
+      .end-btns button{
+        font-size:14.5px; padding:10px 18px;
+        border-width:2px;
+      }
+      #shareEndBtn{
+        background:rgba(255,244,230,.14);
+        color:#ffe8c4;
+        border-color:rgba(255,217,168,.75);
+      }
+      #shareEndBtn:active{ transform:translateY(2px); }
+      #v10Toast{
+        position:absolute; left:50%; bottom:calc(22px + env(safe-area-inset-bottom));
+        transform:translateX(-50%) translateY(12px);
+        background:rgba(20,12,9,.94); color:#ffe8c4;
+        border:1px solid rgba(255,217,168,.55);
+        border-radius:999px; padding:8px 18px;
+        font-size:13px; font-weight:800; white-space:nowrap;
+        z-index:110; opacity:0; pointer-events:none;
+        box-shadow:0 10px 26px rgba(0,0,0,.5);
+        transition:opacity .22s ease, transform .22s ease;
+      }
+      #v10Toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+
+      /* 8) AUTO / 早送りステータスバナー（右下控えめ表示） */
+      #modeBanner{
+        position:absolute; left:14px; bottom:calc(154px + env(safe-area-inset-bottom));
+        z-index:22; display:none; align-items:center; gap:6px;
+        background:rgba(20,12,9,.78); border:1px solid rgba(255,217,168,.45);
+        color:#ffe8c4; border-radius:999px; padding:4px 11px;
+        font-size:11px; font-weight:800; letter-spacing:.06em;
+        pointer-events:none;
+      }
+      #modeBanner.show{ display:inline-flex; }
+      #modeBanner i{
+        width:6px; height:6px; border-radius:50%; background:#ff6c4c;
+        animation:ntPulse 1.2s ease-in-out infinite;
+      }
     </style>
   </head>
   <body>
@@ -1886,10 +2264,20 @@
       <div id="charLayer"><div id="charFigure"></div></div>
 
       <div id="topBar">
-        <button class="top-btn" id="statusBtn" type="button">💗 ステータス</button>
-        <button class="top-btn" id="voiceBtn" type="button">🗣 声 ON</button>
-        <button class="top-btn" id="soundBtn" type="button">♪ 音 ON</button>
+        <div class="tb-group">
+          <button class="top-btn icon-pill" id="homeBtn" type="button" aria-label="タイトルに戻る">⌂</button>
+          <button class="top-btn" id="logBtn" type="button" aria-label="会話ログを見る">ログ</button>
+        </div>
+        <div class="tb-group">
+          <button class="top-btn" id="autoBtn" type="button" aria-label="オート再生切替">AUTO</button>
+          <button class="top-btn" id="skipBtn" type="button" aria-label="早送り切替">≫<span class="tb-lbl-full"> 早送り</span></button>
+          <button class="top-btn icon-pill" id="statusBtn" type="button" aria-label="好感度・ステータスを見る">💗<span class="tb-lbl-full"> 好感度</span></button>
+          <button class="top-btn icon-pill" id="voiceBtn" type="button" aria-label="ボイスのON/OFF切替">🗣 声 ON</button>
+          <button class="top-btn icon-pill" id="soundBtn" type="button" aria-label="音のON/OFF切替">♪ 音 ON</button>
+        </div>
       </div>
+
+      <div id="modeBanner" aria-live="polite"><i></i><span id="modeBannerText">AUTO再生中</span></div>
 
       <div id="dialog">
         <div id="speaker">　</div>
@@ -1901,22 +2289,75 @@
       <div id="choiceLayer"></div>
       <div id="popupLayer"></div>
 
-      <div id="statusModal">
+      <div id="statusModal" role="dialog" aria-label="みんなの好感度">
         <div class="status-card">
-          <h2>みんなの好感度</h2>
-          <div id="statusRows"></div>
-          <button class="status-close" id="statusClose" type="button">閉じる</button>
+          <div class="v10-modal-head">
+            <div>
+              <h2>みんなの好感度</h2>
+              <p class="v10-modal-sub">登場キャラクターと現在の好感度</p>
+            </div>
+            <button class="v10-x-btn" id="statusCloseX" type="button" aria-label="閉じる">✕</button>
+          </div>
+          <div class="v10-modal-body">
+            <div id="statusRows"></div>
+          </div>
+          <div class="v10-modal-foot">
+            <button class="status-close" id="statusClose" type="button">閉じる</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 会話ログ（バックログ＋ボイス聞き直し） -->
+      <div id="logModal" role="dialog" aria-label="会話ログ">
+        <div class="v10-modal-card">
+          <div class="v10-modal-head">
+            <div>
+              <h2>会話ログ</h2>
+              <p class="v10-modal-sub">これまでの会話とボイスを振り返れます</p>
+            </div>
+            <button class="v10-x-btn" id="logCloseX" type="button" aria-label="閉じる">✕</button>
+          </div>
+          <div class="v10-modal-body" id="logBody"></div>
+          <div class="v10-modal-foot">
+            <button class="status-close" id="logClose" type="button">閉じる</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- タイトルに戻る確認モーダル -->
+      <div id="confirmTitleModal" role="dialog" aria-label="タイトルに戻る確認">
+        <div class="v10-modal-card confirm-card">
+          <div class="v10-modal-head">
+            <h2>タイトルに戻りますか？</h2>
+            <button class="v10-x-btn" id="confirmTitleCloseX" type="button" aria-label="キャンセル">✕</button>
+          </div>
+          <div class="v10-modal-body">
+            <p class="confirm-msg">現在のプレイ途中経過はリセットされます（達成済みのエンディング記録はそのまま残ります）。</p>
+            <div class="confirm-actions">
+              <button class="confirm-cancel" id="confirmTitleCancel" type="button">続ける</button>
+              <button class="confirm-ok" id="confirmTitleOk" type="button">タイトルへ</button>
+            </div>
+          </div>
         </div>
       </div>
 
       <!-- エンディング一覧（回収コレクション） -->
       <div id="endingModal" role="dialog" aria-label="エンディング一覧">
         <div class="ending-modal-card">
-          <h2>エンディング一覧</h2>
-          <p class="ending-modal-count" id="endingModalCount"></p>
-          <div id="endingList"></div>
-          <p class="ending-modal-note">記録はこの端末のブラウザに保存されます。まだ見ていない結末は、名前を伏せて表示しています。</p>
-          <button class="status-close" id="endingClose" type="button">閉じる</button>
+          <div class="v10-modal-head">
+            <div>
+              <h2>エンディング一覧</h2>
+              <p class="v10-modal-sub" id="endingModalCount"></p>
+            </div>
+            <button class="v10-x-btn" id="endingCloseX" type="button" aria-label="閉じる">✕</button>
+          </div>
+          <div class="v10-modal-body">
+            <div id="endingList"></div>
+            <p class="ending-modal-note">記録はこの端末のブラウザに保存されます。未達成の結末はヒントを参考に探してみてください。</p>
+          </div>
+          <div class="v10-modal-foot">
+            <button class="status-close" id="endingClose" type="button">閉じる</button>
+          </div>
         </div>
       </div>
 
@@ -2475,6 +2916,7 @@
         <div class="end-aff" id="endAff"></div>
         <div class="end-btns">
           <button id="againBtn" type="button">もう一度遊ぶ</button>
+          <button id="shareEndBtn" type="button">結果をシェア</button>
           <button id="toTitleBtn" type="button">タイトルに戻る</button>
         </div>
       </section>
@@ -2493,6 +2935,8 @@
           <button class="complete-close" id="completeClose" type="button">閉じる</button>
         </div>
       </div>
+
+      <div id="v10Toast" role="status" aria-live="polite"></div>
 
       <!-- キャラクターシート表示（タイトル画面でキャラをタップ） -->
       <div id="sheetModal" role="dialog" aria-label="キャラクターシート">
@@ -3187,7 +3631,7 @@
         }
       };
       /* ================= フルボイス（4キャラ・66行＋名前呼びハイブリッド対応） ================= */
-      var VOICE_VER = "20261214v7c";
+      var VOICE_VER = "20261214v10";
       var VOICE_MAP = {"マスター|お、来たね新入りくん。エプロンはそこ。初日は緊張するだろうけど、まずは笑顔だよ、笑顔。":{"d":"v_m01"},"マスター|うちは学生さんのお客さんが多いんだ。常連さんもね。……さあ、開店だ。":{"d":"v_m02"},"栞|あら、新しい子？ ……ふふ、エプロンが曲がってるわよ。":{"d":"v_s01"},"栞|謝らなくていいの。よく来る常連だから、顔を覚えてちょうだい。……ねえ、新入りくん。":{"d":"v_s02"},"栞|あら、元気がいいのね。……いいわ、その意気。そのうち私の好みも覚えてもらおうかしら。":{"d":"v_s03"},"栞|……ふふ、固まっちゃった。まあ、焦らなくていいわ。少しずつ慣れていきましょ。":{"d":"v_s04"},"栞|じゃあ注文ね。シシリアーナ……アンチョビとオリーブの、大人の味のやつ。いつもの、って言えば通じるようにしておいて。":{"d":"v_s05"},"栞|あら、頼もしい。……期待してるわよ、新入りくん。":{"d":"v_s06"},"栞|ふふ、仕方ないわね。アンチョビとオリーブ。……次は覚えててちょうだい？":{"d":"v_s07"},"栞|焼き上がり、楽しみにしてる。……下手でもいいのよ。気持ちがこもってれば、ね。":{"d":"v_s08"},"マスター|失敗しても大丈夫。次の一枚、焼いてみよう！":{"d":"v_m03"},"陽菜|えっ、ここでバイト始めたの？ じゃあ、いっぱい食べに来なきゃ！":{"d":"v_h01"},"陽菜|通りかかっただけだよ。……でね、今から食べるから！ マルゲリータ、いちばん大きいの！":{"d":"v_h02"},"陽菜|おお〜！ 言ったね！？ 期待しちゃうよ。バジル多めでお願いね！":{"d":"v_h03"},"陽菜|えー、弱気！ でもまあ、下手でも食べてあげるよ。友達だもんね！":{"d":"v_h04"},"陽菜|ん〜！ このトマトの酸っぱさとチーズのとろけ具合……！ {name}のピザ、悪くないじゃん！":{"d":"v_h05","a":"v_h05_alt"},"陽菜|わ、気づいた！？ ……へへ、ありがと。やっぱり{name}は分かってるなあ。":{"d":"v_h06","a":"v_h06_alt"},"陽菜|正直か！ まあ、それでも美味しいよ。次は一人で焼いてみせてよね。":{"d":"v_h07"},"陽菜|ごちそうさま！ また来るね。……学校でも、よろしく！":{"d":"v_h08"},"紬|……あの……あんバターピザ……ください……。":{"d":"v_t01"},"紬|……！ ……覚えて、くれてたんですか……。……ありがとう、ございます……。":{"d":"v_t02"},"紬|……ごめんなさい……。……その、まだ……見せられるものじゃ、なくて……。":{"d":"v_t03"},"紬|……！ ……うん……。":{"d":"v_t04"},"紬|……ありがとう……ございます……。":{"d":"v_t05"},"栞|……ねえ、新入りくん。いえ、{name}。私ね、卒業後の進路、まだ決められてないの。":{"d":"v_s09","a":"v_s09_alt"},"栞|みんなは「栞なら大丈夫」って言う。でも本当は……怖いの。あの店に来るのだけが、息抜きだった。":{"d":"v_s10"},"栞|……ふふ、ありがとう。誰かに聞いてもらうの、初めてだった。……少し、軽くなったわ。":{"d":"v_s11"},"栞|……そう言われると、少しだけ楽ね。ありがとう。でも、根拠のない大丈夫は、もう卒業しなきゃね。":{"d":"v_s12"},"栞|……ぷっ。何それ。……でも、悪くない考えかも。生地を寝かせる時間も、必要だものね。":{"d":"v_s13"},"栞|今度の週末、店は繁忙日でしょう？ 私もお客さんとして行くわ。……{name}の焼くピザ、最後の――いえ、また食べさせてね。":{"d":"v_s14","a":"v_s14_alt"},"陽菜|ねえ{name}。……私さ、この店でバイトしたいなって思ってるんだ。でも、私みたいな食いしん坊、雇ってもらえるかな……。":{"d":"v_h09","a":"v_h09_alt"},"陽菜|……！ ほ、本当！？ ……へへ、そっか。……よし、マスターに聞いてみる！ {name}がそう言うなら、勇気出る！":{"d":"v_h10","a":"v_h10_alt"},"陽菜|そ、そうだよね。悩んでても始まらないか。……背中押してくれてありがと！":{"d":"v_h11"},"陽菜|うっ……的確すぎて反論できない……。でも！ 食べる専門の才能ってのもあると思うんだよね！？":{"d":"v_h12"},"陽菜|週末の繁忙日、私もお客さんで行くからね。もしバイトになったら……その時は先輩、よろしく！":{"d":"v_h13"},"紬|……あの……見て、ください……。お店の……メニューボードの、絵……描いてみたんです……。":{"d":"v_t06"},"紬|……あ……ありがとう、ございます……。（ほ、褒められた……）":{"d":"v_t07"},"紬|あの……このお店のポップ、私が描いてもいいですか？":{"d":"v_t08"},"紬|……ずっと、描いてみたいなって思ってたんです……。でも、自信がなくて……。":{"d":"v_t09"},"紬|……！ ……いいん、ですか……？ ……うん……！ {name}さんが一緒なら……行ってみます……！":{"d":"v_t10","a":"v_t10_alt"},"紬|……ありがとう……。……いつか、勇気を出して……マスターに、見せてみます……。":{"d":"v_t11"},"紬|……あ……うん……。……ありがとう……。":{"d":"v_t12"},"紬|……週末の繁忙日……私も、来ます……。……{name}さんのピザ、楽しみにしてます……。":{"d":"v_t13","a":"v_t13_alt"},"マスター|今日は週末の繁忙日！ 予約もいっぱいだ。新入りくん、今日は君の腕の見せどころだよ！":{"d":"v_m04"},"栞|……あら。忙しいのに、私の好みまで覚えててくれたのね。……ふふ、ありがとう。":{"d":"v_s15"},"陽菜|わあ、このバジルの量……！ {name}、分かってる〜！ 忙しいのにありがとう！":{"d":"v_h14","a":"v_h14_alt"},"紬|……！ ……あんバターの、とろけ具合……完璧です……。……ありがとう……！":{"d":"v_t14"},"栞|繁忙日、お疲れさま。……ねえ、{name}。私、決めたわ。進路、逃げずに向き合う。":{"d":"v_s16","a":"v_s16_alt"},"栞|あの日、話を聞いてくれたから。……そして今日のピザ、最高だった。":{"d":"v_s17"},"栞|忙しい日だったのに、私の『いつもの』、完璧だった。……ふふ、頼れるようになったじゃない。":{"d":"v_s18"},"栞|卒業しても、この店には来るわ。「いつもの」を頼みにね。……その時はまた、焼いてちょうだい？":{"d":"v_s19"},"栞|……ふふ、ありがとう。……頼りにしてるわよ、{name}。":{"d":"v_s20","a":"v_s20_alt"},"陽菜|{name}！ 見て見て、エプロン！ マスターにOKもらえたの、私も今日からここのバイト！":{"d":"v_h15","a":"v_h15_alt"},"陽菜|背中を押してくれたの、{name}だもんね。……これからは同級生で、クラスメイトで、同僚！":{"d":"v_h16","a":"v_h16_alt"},"陽菜|まかないはマルゲリータでお願いね、先輩！ ……なんてね。よろしく、{name}！":{"d":"v_h17","a":"v_h17_alt"},"紬|……{name}さん……見て、ください……。マスターが……私の絵を、メニューボードに使ってくれるって……！":{"d":"v_t15","a":"v_t15_alt"},"紬|……一緒に提案してくれたから……私、一歩、踏み出せました……。ありがとう……。":{"d":"v_t16"},"紬|……今度……{name}さんのピザの絵も……描かせてください……。……一番、美味しそうに描きます……。":{"d":"v_t17","a":"v_t17_alt"},"マスター|繁忙日、お疲れさま。……{name}、今日からお前を弟子と認める。窯の火は、ここからが本番だぞ。":{"d":"v_m05","a":"v_m05_alt"},"栞|……あの子、今日も窯しか見ていないわね。":{"d":"v_s21"},"陽菜|うん。さっき声かけたら、生地に返事してた……。":{"d":"v_h18"},"紬|……でも……ピザ……本当に、美味しそう……。":{"d":"v_t18"},"陽菜|ねえ、はっきりしてよ！ 誰のピザが一番大事なの！？":{"d":"v_h19"},"栞|全員の注文を平等に、ね。……ふふ、誰にも嫌われたくないのね":{"d":"v_s22"},"紬|……わたしも……待ってたのに……":{"d":"v_t19"},"マスター|お、おいおい、3人とも落ち着けって！ 店の中で修羅場は勘弁してくれ――！":{"d":"v_m06"}};
       var VoiceSys = {
         on: true,
@@ -3273,10 +3717,12 @@
             el.onended = function(){
               AudioSys.setVoiceDuck(false);
               self._setUI(!!self.currentUrl, false);
+              if(typeof onVoiceFinishedForAuto === "function") onVoiceFinishedForAuto();
             };
             el.onerror = function(){
               AudioSys.setVoiceDuck(false);
               self._setUI(!!self.currentUrl, false);
+              if(typeof onVoiceFinishedForAuto === "function") onVoiceFinishedForAuto();
             };
             AudioSys.setVoiceDuck(true);
             this._setUI(true, true);
@@ -3310,13 +3756,18 @@
           if(!this.on){ this.toggle(); }
           this.playUrl(this.currentUrl);
         },
+        syncBtn: function(){
+          var btn = document.getElementById("voiceBtn");
+          if(!btn) return;
+          btn.innerHTML = this.on
+            ? '🗣<span class="tb-lbl-full"> 声 ON</span>'
+            : '🔇<span class="tb-lbl-full"> 声 OFF</span>';
+          btn.setAttribute("aria-label", this.on ? "ボイス ON" : "ボイス OFF");
+          btn.classList.toggle("off", !this.on);
+        },
         toggle: function(){
           this.on = !this.on;
-          var btn = document.getElementById("voiceBtn");
-          if(btn){
-            btn.textContent = this.on ? "🗣 声 ON" : "🔇 声 OFF";
-            btn.classList.toggle("off", !this.on);
-          }
+          this.syncBtn();
           if(!this.on){
             this.stop(true);
           } else if(this.currentUrl && AudioSys.on && dialogEl.classList.contains("show")){
@@ -3669,15 +4120,15 @@
          出る到達）を別枠として数えるため、全9枠になる。
          記録は端末のブラウザ（localStorage）に、初回到達日と一緒に残す。 */
       var ENDING_CATALOG = [
-        { id:"asakura",     name:"栞 ―「いつもの」の先にあるもの" },
-        { id:"asakura_max", name:"栞 ―「いつもの」の先にあるもの（一筋MAX）" },
-        { id:"hina",        name:"陽菜 ― 同僚はじめました" },
-        { id:"hina_max",    name:"陽菜 ― 同僚はじめました（一筋MAX）" },
-        { id:"aoi",         name:"紬 ― メニューボードの約束" },
-        { id:"aoi_max",     name:"紬 ― メニューボードの約束（一筋MAX）" },
-        { id:"normal",      name:"通常 ― 修行は続く" },
-        { id:"zero",        name:"誰も選ばなかったエンド ― ピザに全振り" },
-        { id:"hidden",      name:"八方美人エンド ― みんなに優しくした結果" }
+        { id:"asakura",     name:"栞 ―「いつもの」の先にあるもの",            hint:"先輩の「いつもの」や悩みを大切にすると…" },
+        { id:"asakura_max", name:"栞 ―「いつもの」の先にあるもの（一筋MAX）", hint:"栞さんだけを一途に思い続けると…" },
+        { id:"hina",        name:"陽菜 ― 同僚はじめました",                   hint:"同級生と息を合わせて笑顔で乗り切ると…" },
+        { id:"hina_max",    name:"陽菜 ― 同僚はじめました（一筋MAX）",         hint:"陽菜ちゃんだけを一途に思い続けると…" },
+        { id:"aoi",         name:"紬 ― メニューボードの約束",                 hint:"控えめな後輩の気持ちにそっと寄り添うと…" },
+        { id:"aoi_max",     name:"紬 ― メニューボードの約束（一筋MAX）",       hint:"紬ちゃんだけを一途に思い続けると…" },
+        { id:"normal",      name:"通常 ― 修行は続く",                         hint:"誰とも一歩踏み込む前に週末を迎えると…" },
+        { id:"zero",        name:"誰も選ばなかったエンド ― ピザに全振り",     hint:"恋よりピザ作りに徹してみると…" },
+        { id:"hidden",      name:"八方美人エンド ― みんなに優しくした結果",   hint:"全員と仲良くなったまま、最後に迷うと…" }
       ];
       var ENDING_STORE_KEY = "lebelier-pizza-renai-endings-v1";
       /* 到達したエンディングキー（＋一筋MAXかどうか）からカタログIDを求める */
@@ -3859,27 +4310,147 @@
         for(var i = 0; i < MAXAFF; i++){ s += '<span class="' + (i < n ? "" : "off") + '">♥</span>'; }
         return s;
       }
+      var autoMode = false, skipMode = false, autoTimer = null, skipTimer = null;
+      var dialogueLog = [];
+      var READ_STORE_KEY = "lebelier-pizza-renai-read-v1";
+      var readLinesMap = (function(){
+        try{ var r = localStorage.getItem(READ_STORE_KEY); return r ? JSON.parse(r) : {}; }catch(e){ return {}; }
+      })();
+      function markLineRead(sp, tx){
+        var k = (sp || "_") + "|" + tx;
+        if(!readLinesMap[k]){
+          readLinesMap[k] = 1;
+          try{ localStorage.setItem(READ_STORE_KEY, JSON.stringify(readLinesMap)); }catch(e){}
+        }
+      }
+      function speakerClassFor(sp){
+        if(sp === null || sp === undefined) return "sp-narration";
+        if(sp === "me") return "sp-hero";
+        if(sp === "栞") return "sp-shiori";
+        if(sp === "陽菜") return "sp-hina";
+        if(sp === "紬") return "sp-tsumugi";
+        if(sp === "マスター") return "sp-master";
+        return "sp-hero";
+      }
+      function clearAutoSkipTimers(){
+        if(autoTimer){ clearTimeout(autoTimer); autoTimer = null; }
+        if(skipTimer){ clearTimeout(skipTimer); skipTimer = null; }
+      }
+      function updateModeUI(){
+        var ab = $("autoBtn"), sb = $("skipBtn"), mb = $("modeBanner"), mt = $("modeBannerText");
+        if(ab) ab.classList.toggle("active-mode", autoMode);
+        if(sb) sb.classList.toggle("active-mode", skipMode);
+        if(mb && mt){
+          if(skipMode){
+            mt.textContent = "早送り中（タップで解除）";
+            mb.classList.add("show");
+          } else if(autoMode){
+            mt.textContent = "AUTO 再生中";
+            mb.classList.add("show");
+          } else {
+            mb.classList.remove("show");
+          }
+        }
+      }
+      function stopAutoAndSkip(){
+        autoMode = false; skipMode = false;
+        clearAutoSkipTimers();
+        updateModeUI();
+      }
+      function isAnyModalOpen(){
+        return $("statusModal").classList.contains("show") ||
+               $("endingModal").classList.contains("show") ||
+               $("sheetModal").classList.contains("show") ||
+               $("completeModal").classList.contains("show") ||
+               $("logModal").classList.contains("show") ||
+               $("confirmTitleModal").classList.contains("show") ||
+               ($("helpModal") && $("helpModal").classList.contains("show"));
+      }
+      function isVoicePlayingNow(){
+        var el = document.getElementById("voiceAudio");
+        return !!(el && !el.paused && !el.ended && el.currentTime > 0);
+      }
+      function scheduleAutoAdvance(){
+        if(!autoMode || skipMode) return;
+        if(autoTimer){ clearTimeout(autoTimer); autoTimer = null; }
+        if(!state || !dialogEl.classList.contains("show") || choiceEl.classList.contains("show") || isAnyModalOpen()) return;
+        if(typing) return;
+        if(VoiceSys.on && AudioSys.on && VoiceSys.currentUrl && isVoicePlayingNow()) return;
+        var hasVoice = !!(VoiceSys.on && AudioSys.on && VoiceSys.currentUrl);
+        var delay = hasVoice ? 850 : Math.min(2500, Math.max(1250, fullText.length * 46));
+        autoTimer = setTimeout(function(){
+          autoTimer = null;
+          if(!autoMode || skipMode || typing || choiceEl.classList.contains("show") || isAnyModalOpen() || !dialogEl.classList.contains("show")) return;
+          processNext();
+        }, delay);
+      }
+      function onVoiceFinishedForAuto(){
+        if(autoMode && !typing) scheduleAutoAdvance();
+      }
+      function scheduleSkipStep(){
+        if(!skipMode) return;
+        if(skipTimer){ clearTimeout(skipTimer); skipTimer = null; }
+        if(!state || !dialogEl.classList.contains("show") || choiceEl.classList.contains("show") || isAnyModalOpen()){
+          return;
+        }
+        skipTimer = setTimeout(function(){
+          skipTimer = null;
+          if(!skipMode || !state || choiceEl.classList.contains("show") || isAnyModalOpen() || !dialogEl.classList.contains("show")) return;
+          if(typing){
+            if(typeTimer) clearInterval(typeTimer);
+            typing = false; textEl.textContent = fullText;
+          }
+          processNext();
+        }, 105);
+      }
       function typeText(text){
-        fullText = text; typing = true;
+        fullText = text;
+        if(typeTimer) clearInterval(typeTimer);
+        if(skipMode){
+          typing = false;
+          textEl.textContent = fullText;
+          scheduleSkipStep();
+          return;
+        }
+        typing = true;
         textEl.textContent = "";
         var i = 0;
-        if(typeTimer) clearInterval(typeTimer);
         typeTimer = setInterval(function(){
           i++;
           textEl.textContent = fullText.slice(0, i);
-          if(i >= fullText.length){ clearInterval(typeTimer); typing = false; }
+          if(i >= fullText.length){
+            clearInterval(typeTimer); typing = false;
+            if(autoMode) scheduleAutoAdvance();
+          }
         }, 22);
       }
       function showLine(sp, tx){
-        if(sp === null || sp === undefined){
-          speakerEl.textContent = "　"; speakerEl.className = "narration"; speakerEl.id = "speaker";
-          speakerEl.classList.add("narration");
+        clearAutoSkipTimers();
+        var isNar = (sp === null || sp === undefined);
+        dialogEl.classList.toggle("is-narration", isNar);
+        if(isNar){
+          speakerEl.textContent = "";
+          speakerEl.className = "narration";
         } else {
-          speakerEl.classList.remove("narration");
+          speakerEl.className = speakerClassFor(sp);
           speakerEl.textContent = (sp === "me") ? state.name : sp;
         }
-        typeText(subst(tx));
-        VoiceSys.playFor(sp, tx);
+        var rendered = subst(tx);
+        var vUrl = VoiceSys.resolveUrl(sp, tx);
+        dialogueLog.push({
+          sp: isNar ? "ナレーション" : ((sp === "me") ? state.name : sp),
+          spCls: speakerClassFor(sp),
+          tx: rendered,
+          voiceUrl: vUrl
+        });
+        if(dialogueLog.length > 160) dialogueLog.shift();
+        markLineRead(sp, tx);
+        typeText(rendered);
+        if(skipMode){
+          VoiceSys.stop(false);
+        } else {
+          VoiceSys.playFor(sp, tx);
+        }
       }
       function processNext(){
         if(!state) return;
@@ -3888,7 +4459,7 @@
           if(step.bg){ setBg(step.bg); continue; }
           if(step.bgm){ AudioSys.setTrack(step.bgm); continue; }
           if("ch" in step){ setChar(step.ch, step.ex); continue; }
-          if(step.finale){ AudioSys.setTrack("finale"); chapterCard("最終話 ― 週末の繁忙日"); continue; }
+          if(step.finale){ if(skipMode){ skipMode = false; clearAutoSkipTimers(); updateModeUI(); } AudioSys.setTrack("finale"); chapterCard("最終話 ― 週末の繁忙日"); continue; }
           /* 栞ルート終盤の時間帯そろえ：最終イベント冒頭は、栞エンディングへ進み得る位置にいる場合のみ夕方。
              それ以外は従来どおり店内（他ルート・通常場面は無変更） */
           if(step.finaleBg){ setBg(shioriEndingPath() ? "sunset" : "interior"); continue; }
@@ -3961,6 +4532,8 @@
         return best;
       }
       function showChoice(options){
+        clearAutoSkipTimers();
+        if(skipMode){ skipMode = false; updateModeUI(); }
         choiceEl.innerHTML = "";
         options.forEach(function(opt){
           var b = document.createElement("button");
@@ -3997,14 +4570,17 @@
       function advance(){
         if(!state || state.busy) return;
         if(choiceEl.classList.contains("show")) return;
-        if($("statusModal").classList.contains("show")) return;
-        if($("endingModal").classList.contains("show")) return;
-        if($("sheetModal").classList.contains("show")) return;
-        if($("completeModal").classList.contains("show")) return;
-        if($("helpModal") && $("helpModal").classList.contains("show")) return;
+        if(isAnyModalOpen()) return;
+        if(skipMode){
+          skipMode = false; clearAutoSkipTimers(); updateModeUI();
+          return;
+        }
+        clearAutoSkipTimers();
         if(typing){
           if(typeTimer) clearInterval(typeTimer);
-          typing = false; textEl.textContent = fullText; return;
+          typing = false; textEl.textContent = fullText;
+          if(autoMode) scheduleAutoAdvance();
+          return;
         }
         AudioSys.resume(); VoiceSys.unlock(); AudioSys.blip();
         processNext();
@@ -4017,8 +4593,18 @@
         advance();
       });
       document.addEventListener("keydown", function(e){
+        if(e.key === "Escape"){
+          if($("confirmTitleModal").classList.contains("show")){ $("confirmTitleModal").classList.remove("show"); return; }
+          if($("logModal").classList.contains("show")){ $("logModal").classList.remove("show"); return; }
+          if($("statusModal").classList.contains("show")){ $("statusModal").classList.remove("show"); return; }
+        }
+        if(choiceEl.classList.contains("show") && !isAnyModalOpen()){
+          var idx = parseInt(e.key, 10) - 1;
+          var btns = choiceEl.querySelectorAll(".choice-btn");
+          if(idx >= 0 && idx < btns.length){ e.preventDefault(); btns[idx].click(); return; }
+        }
         if(e.key === " " || e.key === "Enter"){
-          if(dialogEl.classList.contains("show") && !$("titleScreen").classList.contains("show")){
+          if(dialogEl.classList.contains("show") && !$("titleScreen").classList.contains("show") && !isAnyModalOpen()){
             e.preventDefault(); advance();
           }
         }
@@ -4037,7 +4623,7 @@
                   '<img class="status-thumb cutout" src="assets/' + STATUS_IMG[k] + '?v=20261111e" alt="" />' + NAMES[k] + '</span>' +
                   '<span class="hearts">' + hearts(state ? state.aff[k] : 0) + '</span></div>';
         });
-        rows += '<div class="status-hero" style="border-bottom:none;border-top:2px solid #d9c3a5;margin-top:10px;padding-top:12px;margin-bottom:0;padding-bottom:2px;">' +
+        rows += '<div class="status-hero master-sec">' +
                 '<img class="status-thumb cutout" src="assets/' + STATUS_IMG.manager + '?v=20261111e" alt="" />' +
                 '<div class="status-hero-body"><div class="status-hero-name">マスター<span class="role">店主</span></div>' +
                 '<div class="status-hero-prof">40代、気持ちは20代！<br />赤いピザ屋の店主<br />新しいことが好きな、陽気な兄貴分<br />ピザを焼くときは、頼れる職人<br />主人公と常連たちを温かく見守る</div></div></div>';
@@ -4088,12 +4674,13 @@
             var nm = document.createElement("div");
             nm.className = "ending-item-name";
             nm.textContent = entry.name;
+            var meta = document.createElement("div");
+            meta.className = "ending-item-meta";
             var dt = document.createElement("div");
             dt.className = "ending-item-date";
             var ds = formatEndingDate(achievedIso);
             dt.textContent = ds ? (ds + " 達成") : "達成済み";
-            main.appendChild(nm); main.appendChild(dt);
-            item.appendChild(main);
+            meta.appendChild(dt);
             if(cardSrc){
               var btn = document.createElement("button");
               btn.type = "button";
@@ -4104,8 +4691,10 @@
                 AudioSys.resume();
                 openCardZoomWithSrc(cardSrc);
               });
-              item.appendChild(btn);
+              meta.appendChild(btn);
             }
+            main.appendChild(nm); main.appendChild(meta);
+            item.appendChild(main);
           } else {
             item.className = "ending-item locked";
             var mainL = document.createElement("div");
@@ -4117,6 +4706,12 @@
             dtL.className = "ending-item-date";
             dtL.textContent = "未達成";
             mainL.appendChild(nmL); mainL.appendChild(dtL);
+            if(entry.hint){
+              var htL = document.createElement("div");
+              htL.className = "ending-item-hint";
+              htL.textContent = "ヒント：" + entry.hint;
+              mainL.appendChild(htL);
+            }
             item.appendChild(mainL);
           }
           wrap.appendChild(item);
@@ -4142,8 +4737,9 @@
           ENDING_CATALOG.forEach(function(en){ if(col[en.id] && col[en.id] > latestIso) latestIso = col[en.id]; });
           var cds = formatEndingDate(latestIso);
           cDt.textContent = cds ? (cds + " コンプリート") : "コンプリート";
-          cMain.appendChild(cNm); cMain.appendChild(cDt);
-          cItem.appendChild(cMain);
+          var cMeta = document.createElement("div");
+          cMeta.className = "ending-item-meta";
+          cMeta.appendChild(cDt);
           var cBtn = document.createElement("button");
           cBtn.type = "button";
           cBtn.className = "ending-card-btn";
@@ -4153,7 +4749,9 @@
             AudioSys.resume();
             openCompleteCard();
           });
-          cItem.appendChild(cBtn);
+          cMeta.appendChild(cBtn);
+          cMain.appendChild(cNm); cMain.appendChild(cMeta);
+          cItem.appendChild(cMain);
           wrap.appendChild(cItem);
         }
       }
@@ -4204,7 +4802,10 @@
         var v = $("nameInput").value.trim();
         $("heroNameLabel").textContent = v ? v : "あなた";
       })();
+      var lastEndShareText = "";
       function startGame(){
+        stopAutoAndSkip();
+        dialogueLog = [];
         VoiceSys.unlock();
         VoiceSys.stop(false);
         var name = $("nameInput").value.trim() || "ハルト";
@@ -4218,6 +4819,7 @@
         processNext();
       }
       function showEndScreen(){
+        stopAutoAndSkip();
         VoiceSys.stop(false);
         var key = state.currentEnding || "normal";
         var end = ENDINGS[key];
@@ -4249,6 +4851,7 @@
         if(state.maxed === key && (key === "asakura" || key === "hina" || key === "aoi")){
           displayLabel = end.label + "（一筋MAX）";
         }
+        lastEndShareText = "「ピザ屋バイトと3人の常連さん」で【" + displayLabel + "】に到達！（達成 " + rec.count + "/" + ENDING_CATALOG.length + "）\nhttps://lebelierora.github.io/pizza-renai/";
         var rows = "<div>【" + displayLabel + "】到達</div>";
         rows += '<div style="font-size:13px;line-height:1.5;font-weight:800;color:#ffd9a8;">' +
                 (rec.isNew ? "エンディングを記録しました" : "記録済みのエンディングです") +
@@ -4610,7 +5213,14 @@
 
       function syncSoundBtns(){
         var t = AudioSys.on ? "♪ 音 ON" : "♪ 音 OFF";
-        $("soundBtn").textContent = t;
+        var sb = $("soundBtn");
+        if(sb){
+          sb.innerHTML = AudioSys.on
+            ? '♪<span class="tb-lbl-full"> 音 ON</span>'
+            : '♪<span class="tb-lbl-full"> 音 OFF</span>';
+          sb.classList.toggle("off", !AudioSys.on);
+          sb.setAttribute("aria-label", AudioSys.on ? "音 ON" : "音 OFF");
+        }
         $("opSoundBtn").textContent = t;
         var tb = $("titleSoundBtn");
         if(tb){ tb.textContent = t; tb.classList.toggle("muted", !AudioSys.on); }
@@ -5008,6 +5618,195 @@
         AudioSys.setTrack("title");
         if(AudioSys.on) AudioSys.startMusic();
       });
+
+      /* ================= v10 QoL・ログ・AUTO・早送り・シェア ================= */
+      var toastTimer = null;
+      function showToast(msg){
+        var el = $("v10Toast");
+        if(!el) return;
+        el.textContent = msg;
+        el.classList.add("show");
+        if(toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function(){ el.classList.remove("show"); }, 2200);
+      }
+
+      /* ステータス＆エンディング一覧の右上 ✕ ボタン */
+      if($("statusCloseX")){
+        $("statusCloseX").addEventListener("click", function(e){
+          e.stopPropagation(); $("statusModal").classList.remove("show");
+          if(autoMode) scheduleAutoAdvance();
+        });
+      }
+      if($("endingCloseX")){
+        $("endingCloseX").addEventListener("click", function(e){
+          e.stopPropagation(); closeEndingList();
+        });
+      }
+      /* モーダルを開いた時はスクロール位置を先頭へ戻す */
+      var _origOpenEndingList = openEndingList;
+      openEndingList = function(){
+        _origOpenEndingList();
+        var body = $("endingModal").querySelector(".v10-modal-body");
+        if(body) body.scrollTop = 0;
+      };
+      $("statusBtn").addEventListener("click", function(){
+        clearAutoSkipTimers();
+        var body = $("statusModal").querySelector(".v10-modal-body");
+        if(body) body.scrollTop = 0;
+      });
+      $("statusClose").addEventListener("click", function(){
+        if(autoMode) scheduleAutoAdvance();
+      });
+
+      /* 会話ログ（バックログ＋個別ボイス再生） */
+      function renderLog(){
+        var body = $("logBody");
+        if(!body) return;
+        body.innerHTML = "";
+        if(!dialogueLog.length){
+          body.innerHTML = '<div class="log-empty">まだ会話の履歴がありません。</div>';
+          return;
+        }
+        dialogueLog.forEach(function(entry){
+          var row = document.createElement("div");
+          row.className = "log-entry";
+          var hd = document.createElement("div");
+          hd.className = "log-entry-head";
+          var sp = document.createElement("span");
+          sp.className = "log-sp " + entry.spCls;
+          sp.textContent = entry.sp;
+          hd.appendChild(sp);
+          if(entry.voiceUrl){
+            var pb = document.createElement("button");
+            pb.type = "button";
+            pb.className = "log-play-btn";
+            pb.textContent = "▶ 声を聴く";
+            pb.addEventListener("click", function(ev){
+              ev.stopPropagation();
+              AudioSys.resume(); VoiceSys.unlock();
+              VoiceSys.playUrl(entry.voiceUrl);
+            });
+            hd.appendChild(pb);
+          }
+          var tx = document.createElement("div");
+          tx.className = "log-tx";
+          tx.textContent = entry.tx;
+          row.appendChild(hd); row.appendChild(tx);
+          body.appendChild(row);
+        });
+        body.scrollTop = body.scrollHeight;
+      }
+      function closeLogModal(){
+        $("logModal").classList.remove("show");
+        if(autoMode) scheduleAutoAdvance();
+      }
+      $("logBtn").addEventListener("click", function(e){
+        e.stopPropagation();
+        clearAutoSkipTimers();
+        if(skipMode){ skipMode = false; updateModeUI(); }
+        AudioSys.resume();
+        renderLog();
+        $("logModal").classList.add("show");
+      });
+      $("logClose").addEventListener("click", function(e){ e.stopPropagation(); closeLogModal(); });
+      $("logCloseX").addEventListener("click", function(e){ e.stopPropagation(); closeLogModal(); });
+      $("logModal").addEventListener("click", function(e){ if(e.target === this) closeLogModal(); });
+
+      /* タイトルへ戻る（本編中） */
+      function closeConfirmTitle(){
+        $("confirmTitleModal").classList.remove("show");
+        if(autoMode) scheduleAutoAdvance();
+      }
+      $("homeBtn").addEventListener("click", function(e){
+        e.stopPropagation();
+        clearAutoSkipTimers();
+        if(skipMode){ skipMode = false; updateModeUI(); }
+        $("confirmTitleModal").classList.add("show");
+      });
+      $("confirmTitleCancel").addEventListener("click", function(e){ e.stopPropagation(); closeConfirmTitle(); });
+      $("confirmTitleCloseX").addEventListener("click", function(e){ e.stopPropagation(); closeConfirmTitle(); });
+      $("confirmTitleModal").addEventListener("click", function(e){ if(e.target === this) closeConfirmTitle(); });
+      $("confirmTitleOk").addEventListener("click", function(e){
+        e.stopPropagation();
+        $("confirmTitleModal").classList.remove("show");
+        stopAutoAndSkip();
+        VoiceSys.stop(false);
+        choiceEl.classList.remove("show");
+        dialogEl.classList.remove("show");
+        $("topBar").classList.remove("show");
+        setChar(null);
+        state = null;
+        $("titleScreen").classList.add("show");
+        if(typeof refreshTitleMood === "function") refreshTitleMood();
+        AudioSys.setTrack("title");
+        if(AudioSys.on) AudioSys.startMusic();
+      });
+
+      /* AUTO / 早送りボタン */
+      $("autoBtn").addEventListener("click", function(e){
+        e.stopPropagation();
+        AudioSys.resume(); VoiceSys.unlock();
+        autoMode = !autoMode;
+        if(autoMode){
+          skipMode = false;
+          clearAutoSkipTimers();
+          updateModeUI();
+          if(!typing && !choiceEl.classList.contains("show")) scheduleAutoAdvance();
+        } else {
+          clearAutoSkipTimers();
+          updateModeUI();
+        }
+      });
+      $("skipBtn").addEventListener("click", function(e){
+        e.stopPropagation();
+        AudioSys.resume(); VoiceSys.unlock();
+        if(choiceEl.classList.contains("show")){
+          showToast("選択肢を選んでください");
+          return;
+        }
+        skipMode = !skipMode;
+        if(skipMode){
+          autoMode = false;
+          VoiceSys.stop(false);
+          clearAutoSkipTimers();
+          updateModeUI();
+          scheduleSkipStep();
+        } else {
+          clearAutoSkipTimers();
+          updateModeUI();
+        }
+      });
+
+      /* エンディング結果シェア */
+      $("shareEndBtn").addEventListener("click", function(e){
+        e.stopPropagation();
+        var text = lastEndShareText || "「ピザ屋バイトと3人の常連さん」をプレイしました！\nhttps://lebelierora.github.io/pizza-renai/";
+        if(navigator.share){
+          navigator.share({
+            title: "ピザ屋バイトと3人の常連さん",
+            text: text
+          }).catch(function(){});
+          return;
+        }
+        if(navigator.clipboard && navigator.clipboard.writeText){
+          navigator.clipboard.writeText(text).then(function(){
+            showToast("結果をコピーしました！SNSに貼り付けられます");
+          }).catch(function(){
+            showToast("コピーできませんでした");
+          });
+        } else {
+          var ta = document.createElement("textarea");
+          ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+          document.body.appendChild(ta); ta.select();
+          try{ document.execCommand("copy"); showToast("結果をコピーしました！SNSに貼り付けられます"); }
+          catch(err){ showToast("コピーできませんでした"); }
+          document.body.removeChild(ta);
+        }
+      });
+
+      /* 初期HUDアイコン同期 */
+      syncSoundBtns();
+      VoiceSys.syncBtn();
     </script>
 </body>
 </html>
