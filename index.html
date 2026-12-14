@@ -12,6 +12,11 @@
     <meta property="og:description" content="赤いコンテナのピザ屋で始まる、3人の常連さんとの短編ラブストーリー。フルボイス・全9曲BGM・全9エンディング。" />
     <meta property="og:url" content="https://lebelierora.github.io/pizza-renai/" />
     <meta property="og:image" content="https://lebelierora.github.io/pizza-renai/assets/ogp.jpg?v=20261214v10" />
+    <meta property="og:image:secure_url" content="https://lebelierora.github.io/pizza-renai/assets/ogp.jpg?v=20261214v10" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="ピザ屋バイトと3人の常連さん キービジュアル" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="ピザ屋バイトと3人の常連さん｜フルボイス短編恋愛ノベル" />
     <meta name="twitter:description" content="赤いコンテナのピザ屋で始まる、3人の常連さんとの短編ラブストーリー。フルボイス・全9曲BGM・全9エンディング。" />
@@ -4851,7 +4856,7 @@
         if(state.maxed === key && (key === "asakura" || key === "hina" || key === "aoi")){
           displayLabel = end.label + "（一筋MAX）";
         }
-        lastEndShareText = "「ピザ屋バイトと3人の常連さん」で【" + displayLabel + "】に到達！（達成 " + rec.count + "/" + ENDING_CATALOG.length + "）\nhttps://lebelierora.github.io/pizza-renai/";
+        lastEndShareText = "「ピザ屋バイトと3人の常連さん」で【" + displayLabel + "】に到達！（達成 " + rec.count + "/" + ENDING_CATALOG.length + "）";
         var rows = "<div>【" + displayLabel + "】到達</div>";
         rows += '<div style="font-size:13px;line-height:1.5;font-weight:800;color:#ffd9a8;">' +
                 (rec.isNew ? "エンディングを記録しました" : "記録済みのエンディングです") +
@@ -5777,26 +5782,29 @@
         }
       });
 
-      /* エンディング結果シェア */
+      /* エンディング結果シェア（urlを独立指定してiOS/LINE/XのOGPヒーロー画像を表示＋旧キャッシュ回避） */
+      var SHARE_PAGE_URL = "https://lebelierora.github.io/pizza-renai/?v=20261214v10";
       $("shareEndBtn").addEventListener("click", function(e){
         e.stopPropagation();
-        var text = lastEndShareText || "「ピザ屋バイトと3人の常連さん」をプレイしました！\nhttps://lebelierora.github.io/pizza-renai/";
+        var body = lastEndShareText || "「ピザ屋バイトと3人の常連さん」をプレイしました！";
+        var fullCopy = body + "\n" + SHARE_PAGE_URL;
         if(navigator.share){
           navigator.share({
             title: "ピザ屋バイトと3人の常連さん",
-            text: text
+            text: body,
+            url: SHARE_PAGE_URL
           }).catch(function(){});
           return;
         }
         if(navigator.clipboard && navigator.clipboard.writeText){
-          navigator.clipboard.writeText(text).then(function(){
+          navigator.clipboard.writeText(fullCopy).then(function(){
             showToast("結果をコピーしました！SNSに貼り付けられます");
           }).catch(function(){
             showToast("コピーできませんでした");
           });
         } else {
           var ta = document.createElement("textarea");
-          ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+          ta.value = fullCopy; ta.style.position = "fixed"; ta.style.opacity = "0";
           document.body.appendChild(ta); ta.select();
           try{ document.execCommand("copy"); showToast("結果をコピーしました！SNSに貼り付けられます"); }
           catch(err){ showToast("コピーできませんでした"); }
