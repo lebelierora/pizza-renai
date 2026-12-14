@@ -2255,6 +2255,110 @@
         width:6px; height:6px; border-radius:50%; background:#ff6c4c;
         animation:ntPulse 1.2s ease-in-out infinite;
       }
+
+      /* 9) v10.2 エンディング下部：モデル店舗(lit.link)＋公式OP・制作解説(前編/後編)リンク枠 */
+      #endScreen{
+        overflow-y:auto;
+        -webkit-overflow-scrolling:touch;
+        justify-content:flex-start;
+        padding-top:calc(18px + env(safe-area-inset-top));
+        padding-bottom:calc(30px + env(safe-area-inset-bottom));
+      }
+      #endScreen > *{ flex-shrink:0; }
+      #endCard{ max-height:31dvh; }
+      .end-links{
+        width:min(92%, 440px);
+        margin:16px auto 0;
+        padding-top:14px;
+        border-top:1px solid rgba(255,217,168,.24);
+        display:flex;
+        flex-direction:column;
+        gap:8px;
+        text-align:left;
+      }
+      .end-links-head{
+        font-size:11px;
+        font-weight:800;
+        letter-spacing:.18em;
+        color:rgba(255,217,168,.88);
+        text-align:center;
+        margin-bottom:2px;
+      }
+      .end-link-card{
+        display:flex;
+        align-items:center;
+        gap:11px;
+        padding:10px 13px;
+        border-radius:13px;
+        text-decoration:none;
+        color:#fff7ec;
+        background:rgba(18,11,16,.44);
+        border:1px solid rgba(255,217,168,.30);
+        backdrop-filter:blur(10px);
+        -webkit-backdrop-filter:blur(10px);
+        box-shadow:0 4px 14px rgba(0,0,0,.22);
+        min-height:48px;
+        transition:transform .12s ease, background .15s ease, border-color .15s ease;
+      }
+      .end-link-card:active{
+        transform:translateY(2px);
+        background:rgba(255,217,168,.16);
+      }
+      .end-link-card.shop{
+        background:linear-gradient(135deg, rgba(196,62,34,.36), rgba(30,14,18,.58));
+        border-color:rgba(255,206,148,.58);
+      }
+      .end-link-ico{
+        font-size:20px;
+        line-height:1;
+        flex-shrink:0;
+      }
+      .end-link-body{
+        display:flex;
+        flex-direction:column;
+        gap:2px;
+        min-width:0;
+        flex:1;
+      }
+      .end-link-title{
+        font-size:13.5px;
+        font-weight:800;
+        line-height:1.35;
+        color:#fff8ee;
+      }
+      .end-link-sub{
+        font-size:11.5px;
+        font-weight:600;
+        line-height:1.35;
+        color:rgba(255,232,196,.82);
+      }
+      .end-link-ext{
+        font-size:14px;
+        font-weight:800;
+        color:rgba(255,217,168,.82);
+        flex-shrink:0;
+      }
+      .end-link-grid{
+        display:grid;
+        grid-template-columns:1fr 1fr;
+        gap:8px;
+      }
+      .end-link-card.compact{
+        padding:10px 11px;
+        gap:0;
+        align-items:flex-start;
+      }
+      .end-link-badge{
+        font-size:11px;
+        font-weight:800;
+        color:#ffd294;
+        letter-spacing:.04em;
+        line-height:1.3;
+      }
+      .end-link-card.compact .end-link-title{
+        font-size:12.5px;
+        line-height:1.35;
+      }
     </style>
   </head>
   <body>
@@ -2923,6 +3027,39 @@
           <button id="againBtn" type="button">もう一度遊ぶ</button>
           <button id="shareEndBtn" type="button">結果をシェア</button>
           <button id="toTitleBtn" type="button">タイトルに戻る</button>
+        </div>
+        <div class="end-links" aria-label="モデルのお店と関連動画">
+          <div class="end-links-head">モデルのお店・関連動画</div>
+          <a class="end-link-card shop" href="https://lit.link/lebelier" target="_blank" rel="noopener noreferrer">
+            <span class="end-link-ico" aria-hidden="true">🍕</span>
+            <span class="end-link-body">
+              <span class="end-link-title">創作ピザ屋「るべりえ」（群馬県邑楽町）</span>
+              <span class="end-link-sub">店舗情報・冷凍ピザ「いえべりえ」お取り寄せ・SNS</span>
+            </span>
+            <span class="end-link-ext" aria-hidden="true">↗</span>
+          </a>
+          <a class="end-link-card" href="https://youtu.be/-xid8e9bpWk" target="_blank" rel="noopener noreferrer">
+            <span class="end-link-ico" aria-hidden="true">🎬</span>
+            <span class="end-link-body">
+              <span class="end-link-title">公式OPムービー（16:9スペシャル版）</span>
+              <span class="end-link-sub">主題歌「あかいろのときめき」YouTube MV</span>
+            </span>
+            <span class="end-link-ext" aria-hidden="true">↗</span>
+          </a>
+          <div class="end-link-grid">
+            <a class="end-link-card compact" href="https://youtu.be/QXeRs4vXfgQ" target="_blank" rel="noopener noreferrer">
+              <span class="end-link-body">
+                <span class="end-link-badge">制作解説・前編 ↗</span>
+                <span class="end-link-title">一晩でゼロから制作</span>
+              </span>
+            </a>
+            <a class="end-link-card compact" href="https://youtu.be/pPgBAdritkI" target="_blank" rel="noopener noreferrer">
+              <span class="end-link-body">
+                <span class="end-link-badge">制作解説・後編 ↗</span>
+                <span class="end-link-title">v6→v10.1 大改修</span>
+              </span>
+            </a>
+          </div>
         </div>
       </section>
 
@@ -4869,6 +5006,7 @@
         });
         $("endAff").innerHTML = rows;
         $("endScreen").classList.add("show");
+        $("endScreen").scrollTop = 0;
         AudioSys.setTrack(endingBgmFor(key, state.maxed));
         AudioSys.pop(true);
         /* 全エンディング達成の特典：今回の記録で初めて 9/9 になった瞬間だけ、
